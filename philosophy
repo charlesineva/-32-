@@ -1,0 +1,2749 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>哲学坐标 · 32种哲学主义测试</title>
+  <meta name="description" content="用世界观、方法论、人生观三个维度，测出你的想法接近哪一种哲学。短句直说，不绕弯子。" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'sans-serif'],
+            serif: ['Noto Serif SC', 'Songti SC', 'Georgia', 'serif']
+          },
+          colors: {
+            paper: {
+              bg: '#FAF8F4',
+              card: '#FFFFFF',
+              darkBg: '#111214',
+              darkCard: '#191B1F'
+            },
+            meta: {
+              50: '#FFFBEB',
+              100: '#FEF3C7',
+              500: '#D97706',
+              600: '#B45309',
+              400: '#F59E0B'
+            },
+            epist: {
+              50: '#EFF6FF',
+              100: '#DBEAFE',
+              500: '#2563EB',
+              600: '#1D4ED8',
+              400: '#60A5FA'
+            },
+            ethic: {
+              50: '#F0FDFA',
+              100: '#CCFBF1',
+              500: '#0D9488',
+              600: '#0F766E',
+              400: '#2DD4BF'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- 字体（离线自动回退系统字体） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- D3.js v7 雷达图与二维坐标图 -->
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+
+  <style>
+    .paper-dots {
+      background-image: radial-gradient(rgba(120, 113, 108, 0.1) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+    .dark .paper-dots {
+      background-image: radial-gradient(rgba(214, 211, 209, 0.05) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+    @keyframes fadeLift {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in {
+      animation: fadeLift 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-paper-bg dark:bg-paper-darkBg text-stone-900 dark:text-stone-100 min-h-screen flex flex-col font-sans paper-dots transition-colors duration-300 overflow-x-hidden">
+
+  <!-- 顶部导航 -->
+  <header class="sticky top-0 z-40 bg-white/85 dark:bg-paper-darkBg/85 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <button id="navHomeBtn" type="button" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <span class="w-9 h-9 rounded-xl bg-stone-900 dark:bg-amber-600 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 3v18M3 12h18"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </span>
+        <div>
+          <div class="font-serif font-bold text-sm sm:text-base tracking-tight leading-tight">哲学坐标 · 三维测试</div>
+          <div class="text-[11px] text-stone-500 dark:text-stone-400 hidden sm:block">32 种流派 · 公式公开 · 短句直说</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="navEncyclopediaBtn" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors">
+          32 流派库
+        </button>
+        <button id="navMethodologyBtn" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors">
+          算法说明
+        </button>
+        <span id="headerProgressChip" class="hidden px-2.5 py-1 rounded-full text-xs font-semibold bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200 tabular-nums border border-stone-200 dark:border-stone-700">
+          0/60
+        </span>
+        <button id="themeToggleBtn" type="button" aria-label="切换深浅色" class="p-2 rounded-xl bg-stone-100 hover:bg-stone-200/80 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition-colors">
+          <svg id="sunIcon" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+          </svg>
+          <svg id="moonIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="topProgressWrap" class="hidden w-full h-1 bg-stone-200/80 dark:bg-stone-800">
+      <div id="topProgressBar" class="h-full bg-amber-600 dark:bg-amber-400 transition-all duration-300" style="width: 0%;"></div>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+    <!-- ==================== 视图一：首页 ==================== -->
+    <section id="introView" class="space-y-8 animate-in">
+      <div class="relative overflow-hidden rounded-3xl bg-white dark:bg-paper-darkCard border border-stone-200/90 dark:border-stone-800 shadow-sm p-6 sm:p-10 md:p-12">
+        <svg class="pointer-events-none select-none absolute -right-12 -bottom-12 w-64 h-64 sm:w-80 sm:h-80 text-stone-200/80 dark:text-stone-800/80" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.2">
+          <circle cx="100" cy="100" r="84" stroke-dasharray="4 6"/>
+          <circle cx="100" cy="100" r="56"/>
+          <circle cx="100" cy="100" r="28" stroke-dasharray="2 3"/>
+          <line x1="100" y1="8" x2="100" y2="192"/>
+          <line x1="8" y1="100" x2="192" y2="100"/>
+        </svg>
+
+        <div class="relative z-10 max-w-3xl space-y-5">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
+            <span class="px-2.5 py-1 rounded-full bg-stone-900 text-white dark:bg-amber-500/20 dark:text-amber-300">短句直说</span>
+            <span class="px-2.5 py-1 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300">三维向量计算</span>
+            <span class="px-2.5 py-1 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300">数据只留本机</span>
+          </div>
+
+          <h1 class="font-serif text-3xl sm:text-4xl md:text-[2.65rem] font-bold leading-snug tracking-tight">
+            世界怎么看，道理怎么想，日子怎么过。
+          </h1>
+
+          <p class="text-sm sm:text-[15px] text-stone-600 dark:text-stone-300 leading-relaxed max-w-2xl">
+            这份测试收录 <strong>32 种经典哲学流派</strong>。不贴空洞标签，只算三个维度的坐标。用<strong>三维直线距离</strong>找出最贴近你的那几种思想。情景题都配有<strong>「视情况而定」</strong>，不强行逼你选边站。
+          </p>
+
+          <!-- 续答提示 -->
+          <div id="resumeBanner" class="hidden rounded-2xl p-4 bg-amber-50 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-xs sm:text-sm text-amber-900 dark:text-amber-200">
+              上次还没答完：<strong id="resumeModeLabel">完整版</strong>，已答 <strong id="resumeCount" class="tabular-nums">0</strong> 题。
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="resumeBtn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-600 hover:bg-amber-700 text-white transition-colors">接着答</button>
+              <button id="discardSaveBtn" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-colors">清掉</button>
+            </div>
+          </div>
+
+          <!-- 模式入口 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            <button id="startFullBtn" type="button" class="group text-left p-5 sm:p-6 rounded-2xl bg-stone-900 hover:bg-stone-800 dark:bg-amber-600 dark:hover:bg-amber-500 text-white shadow-md hover:shadow-lg transition-all active:scale-[0.99]">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white/15">推荐</span>
+                <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </div>
+              <div class="font-serif text-xl sm:text-2xl font-bold">完整版 · 60 题</div>
+              <p class="text-xs sm:text-[13px] text-stone-300 dark:text-amber-50 mt-1.5 leading-relaxed">
+                每轴 20 题：10 道正反态度题，10 道情景题。约 10 分钟，结果最稳。
+              </p>
+            </button>
+
+            <button id="startQuickBtn" type="button" class="group text-left p-5 sm:p-6 rounded-2xl bg-stone-50 hover:bg-stone-100 dark:bg-stone-800/80 dark:hover:bg-stone-800 border border-stone-300/80 dark:border-stone-700 text-stone-900 dark:text-stone-100 transition-all active:scale-[0.99]">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-stone-200/80 dark:bg-stone-700 text-stone-700 dark:text-stone-300">快速定位</span>
+                <svg class="w-5 h-5 text-stone-500 dark:text-stone-300 group-hover:translate-x-1 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </div>
+              <div class="font-serif text-xl sm:text-2xl font-bold">极速版 · 30 题</div>
+              <p class="text-xs sm:text-[13px] text-stone-600 dark:text-stone-300 mt-1.5 leading-relaxed">
+                每轴 10 题，正反轮换平衡（3:2 / 2:3 / 3:2）。约 5 分钟，之后也能补全 60 题。
+              </p>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 三个维度 -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="rounded-2xl bg-white dark:bg-paper-darkCard border border-stone-200/90 dark:border-stone-800 p-5 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-meta-500"></span>
+            <h2 class="font-serif text-base font-bold">世界观 · Reality</h2>
+          </div>
+          <p class="text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
+            看世界由什么构成。是实在的物质和自然规律，还是背后的意识、理念与灵性。
+          </p>
+          <div class="text-[11px] font-medium text-meta-600 dark:text-meta-400 pt-1">
+            -100 物质自然 ↔ +100 精神理念
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-white dark:bg-paper-darkCard border border-stone-200/90 dark:border-stone-800 p-5 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-epist-500"></span>
+            <h2 class="font-serif text-base font-bold">方法论 · Knowledge</h2>
+          </div>
+          <p class="text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
+            看人怎么找答案。是先讲逻辑、证据和体系，还是信直觉、体验并保持怀疑。
+          </p>
+          <div class="text-[11px] font-medium text-epist-600 dark:text-epist-400 pt-1">
+            -100 直觉怀疑 ↔ +100 理性逻辑
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-white dark:bg-paper-darkCard border border-stone-200/90 dark:border-stone-800 p-5 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-ethic-500"></span>
+            <h2 class="font-serif text-base font-bold">人生观 · Ethics</h2>
+          </div>
+          <p class="text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
+            看日子该怎么过。是先护住个人自由和当下感受，还是扛起共同责任和普遍准则。
+          </p>
+          <div class="text-[11px] font-medium text-ethic-600 dark:text-ethic-400 pt-1">
+            -100 个人当下 ↔ +100 责任法则
+          </div>
+        </div>
+      </div>
+
+      <!-- 说明条 -->
+      <div class="rounded-2xl bg-stone-100/80 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="text-xs font-semibold text-stone-700 dark:text-stone-200">几点说明</div>
+          <p class="text-xs text-stone-500 dark:text-stone-400 leading-relaxed">
+            各流派没有高低对错。百分比只代表你的坐标离某个流派有多近，不代表给你定性。
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="introOpenEncycBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 hover:border-stone-400 transition-colors">
+            翻看 32 流派
+          </button>
+          <button id="introOpenMethodBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 hover:border-stone-400 transition-colors">
+            查看公式校验
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图二：答题页 ==================== -->
+    <section id="quizView" class="hidden space-y-5">
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="qAxisBadge" class="px-2.5 py-1 rounded-lg font-semibold border">世界观</span>
+            <span id="qTypeBadge" class="px-2 py-0.5 rounded-md bg-stone-200/70 dark:bg-stone-800 text-stone-600 dark:text-stone-300 text-xs">态度题</span>
+            <span id="qPolarityBadge" class="hidden sm:inline-block px-2 py-0.5 rounded-md text-[11px] bg-stone-100 dark:bg-stone-800/70 text-stone-400"></span>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <span class="text-stone-500 dark:text-stone-400 tabular-nums text-xs sm:text-sm">
+              已答 <strong id="answeredCount" class="text-stone-900 dark:text-stone-100">0</strong> / <span id="totalCount">60</span>
+            </span>
+            <button id="openPreReviewTopBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-stone-200/70 hover:bg-stone-300/70 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition-colors">
+              答题卡
+            </button>
+          </div>
+        </div>
+        <div id="questionDotsBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1"></div>
+      </div>
+
+      <div id="questionCard" class="rounded-3xl bg-white dark:bg-paper-darkCard border border-stone-200/90 dark:border-stone-800 shadow-sm p-5 sm:p-8 md:p-10 min-h-[360px] flex flex-col justify-between gap-6">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span id="qNumberText" class="text-xs font-bold tracking-widest text-stone-400 dark:text-stone-500 uppercase tabular-nums">QUESTION 01 / 60</span>
+            <span class="text-[11px] text-stone-400 hidden sm:inline">按键：1–5 或 A–E 作答 · ←/→ 切题</span>
+          </div>
+          <div id="qScenarioContext" class="hidden text-xs font-medium text-stone-500 dark:text-stone-400"></div>
+          <h2 id="qTitleText" class="font-serif text-lg sm:text-2xl font-bold leading-relaxed text-stone-900 dark:text-stone-50"></h2>
+        </div>
+        <div id="optionsContainer" class="space-y-2.5"></div>
+      </div>
+
+      <div id="quizInlineAlert" class="hidden rounded-2xl px-4 py-3 text-xs sm:text-sm bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-rose-800 dark:text-rose-200 flex items-center justify-between gap-3">
+        <span id="quizInlineAlertText">还有题没答完。</span>
+        <button id="jumpUnansweredBtn" type="button" class="font-semibold underline shrink-0">跳过去</button>
+      </div>
+
+      <div class="flex items-center justify-between gap-3">
+        <button id="prevBtn" type="button" class="px-4 sm:px-5 py-3 rounded-2xl bg-white hover:bg-stone-50 dark:bg-stone-800 dark:hover:bg-stone-700 border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 text-sm font-medium flex items-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          <span>上一题</span>
+        </button>
+
+        <button id="savePauseBtn" type="button" class="px-3 py-2 rounded-xl text-xs text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200 transition-colors">
+          先存着回首页
+        </button>
+
+        <button id="nextBtn" type="button" class="px-5 sm:px-6 py-3 rounded-2xl bg-stone-900 hover:bg-stone-800 dark:bg-amber-600 dark:hover:bg-amber-500 text-white text-sm font-medium flex items-center gap-1.5 shadow-sm transition-all">
+          <span id="nextBtnText">下一题</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 视图三：提交前检查 ==================== -->
+    <section id="preSubmitView" class="hidden space-y-5 animate-in">
+      <div class="rounded-3xl bg-white dark:bg-paper-darkCard border border-stone-200 dark:border-stone-800 shadow-sm p-5 sm:p-8 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="font-serif text-xl sm:text-2xl font-bold">交卷前看一眼</h1>
+            <p class="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-1">点任意题卡就能回去改。全答完再出报告。</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="backToQuizFromReviewBtn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 transition-colors">
+              回去答题
+            </button>
+            <button id="confirmSubmitBtn" type="button" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-900 hover:bg-stone-800 dark:bg-amber-600 dark:hover:bg-amber-500 text-white shadow-sm transition-colors">
+              看结果
+            </button>
+          </div>
+        </div>
+
+        <div id="preReviewStats" class="flex flex-wrap items-center gap-2 text-xs"></div>
+        <div id="preReviewFilters" class="flex flex-wrap gap-1.5 border-b border-stone-200 dark:border-stone-800 pb-3"></div>
+        <div id="preReviewList" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[560px] overflow-y-auto pr-1"></div>
+        <div id="preReviewWarning" class="hidden rounded-2xl p-3.5 text-xs sm:text-sm bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-rose-800 dark:text-rose-200"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图四：结果报告 ==================== -->
+    <section id="resultView" class="hidden space-y-6 sm:space-y-8 animate-in">
+      <!-- 最高匹配主卡 -->
+      <div class="rounded-3xl bg-white dark:bg-paper-darkCard border border-stone-200/90 dark:border-stone-800 shadow-sm p-6 sm:p-10 space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
+          <div class="space-y-4 max-w-2xl">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
+              <span id="resModeBadge" class="px-2.5 py-1 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300">完整版 60 题</span>
+              <span class="px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/60">最接近流派</span>
+              <span id="resCertaintyBadge" class="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60 tabular-nums">确定性 100%</span>
+            </div>
+
+            <div>
+              <h1 id="resPrimaryName" class="font-serif text-3xl sm:text-4xl font-bold tracking-tight">荒诞主义</h1>
+              <p id="resPrimaryEn" class="text-sm text-stone-500 dark:text-stone-400 mt-1">Absurdism</p>
+            </div>
+
+            <div id="resTieBanner" class="hidden rounded-2xl p-3.5 bg-amber-50 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800/60 text-xs sm:text-sm text-amber-900 dark:text-amber-200 leading-relaxed"></div>
+
+            <p id="resPrimaryCore" class="text-sm sm:text-[15px] text-stone-700 dark:text-stone-200 leading-relaxed"></p>
+
+            <div class="flex flex-wrap gap-2 text-xs">
+              <span id="resPrimaryTier" class="px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300"></span>
+              <span id="resPrimaryOrigin" class="px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300"></span>
+            </div>
+          </div>
+
+          <!-- 数值速览 -->
+          <div class="lg:w-72 shrink-0 rounded-2xl bg-stone-50 dark:bg-stone-900/70 border border-stone-200 dark:border-stone-800 p-5 space-y-4">
+            <div class="flex items-end justify-between border-b border-stone-200 dark:border-stone-800 pb-3">
+              <div>
+                <div class="text-[11px] font-semibold text-stone-400">相似度</div>
+                <div id="resPrimaryScore" class="font-serif text-4xl font-bold text-amber-600 dark:text-amber-400 tabular-nums mt-0.5">86.4%</div>
+              </div>
+              <div class="text-right">
+                <div class="text-[11px] text-stone-400">空间距离 d</div>
+                <div id="resPrimaryDist" class="text-sm font-semibold text-stone-700 dark:text-stone-300 tabular-nums">47.1</div>
+              </div>
+            </div>
+            <div class="space-y-2 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-stone-500 dark:text-stone-400">世界观（你 / 理论）</span>
+                <span id="resVecMeta" class="font-mono font-semibold text-meta-600 dark:text-meta-400 tabular-nums"></span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-stone-500 dark:text-stone-400">方法论（你 / 理论）</span>
+                <span id="resVecEpist" class="font-mono font-semibold text-epist-600 dark:text-epist-400 tabular-nums"></span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-stone-500 dark:text-stone-400">人生观（你 / 理论）</span>
+                <span id="resVecEthic" class="font-mono font-semibold text-ethic-600 dark:text-ethic-400 tabular-nums"></span>
+              </div>
+            </div>
+            <p class="text-[11px] text-stone-400 leading-relaxed">
+              数字表示坐标有多近。不是给你贴死标签。
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-5 border-t border-stone-200 dark:border-stone-800">
+          <div class="rounded-2xl bg-meta-50/70 dark:bg-amber-950/20 border border-meta-100 dark:border-amber-900/40 p-4 space-y-1">
+            <div class="text-xs font-bold text-meta-600 dark:text-meta-400">世界怎么看</div>
+            <p id="resPrimaryMetaText" class="text-xs sm:text-[13px] text-stone-700 dark:text-stone-300 leading-relaxed"></p>
+          </div>
+          <div class="rounded-2xl bg-epist-50/70 dark:bg-blue-950/25 border border-epist-100 dark:border-blue-900/40 p-4 space-y-1">
+            <div class="text-xs font-bold text-epist-600 dark:text-epist-400">道理怎么想</div>
+            <p id="resPrimaryEpistText" class="text-xs sm:text-[13px] text-stone-700 dark:text-stone-300 leading-relaxed"></p>
+          </div>
+          <div class="rounded-2xl bg-ethic-50/70 dark:bg-teal-950/25 border border-ethic-100 dark:border-teal-900/40 p-4 space-y-1">
+            <div class="text-xs font-bold text-ethic-600 dark:text-ethic-400">日子怎么过</div>
+            <p id="resPrimaryEthicText" class="text-xs sm:text-[13px] text-stone-700 dark:text-stone-300 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 三维度得分 -->
+      <div class="rounded-3xl bg-white dark:bg-paper-darkCard border border-stone-200/90 dark:border-stone-800 shadow-sm p-6 sm:p-8 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <h2 class="font-serif text-xl font-bold">三个维度得分</h2>
+            <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">范围 -100 到 +100。选 E 不会把分数拉回 0，只会降低确定性。</p>
+          </div>
+          <span id="resECountNote" class="text-xs text-stone-500 dark:text-stone-400 tabular-nums"></span>
+        </div>
+        <div id="axisDetailsContainer" class="grid grid-cols-1 gap-4"></div>
+      </div>
+
+      <!-- 图表区 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 rounded-3xl bg-white dark:bg-paper-darkCard border border-stone-200/90 dark:border-stone-800 shadow-sm p-5 sm:p-7 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-serif text-lg sm:text-xl font-bold">三维雷达图</h2>
+              <p class="text-[11px] text-stone-500 dark:text-stone-400">对比你的坐标与第一名流派</p>
+            </div>
+            <div class="inline-flex rounded-xl bg-stone-100 dark:bg-stone-800 p-0.5 text-[11px] font-medium">
+              <button id="radarModeHexBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white dark:bg-stone-700 text-stone-900 dark:text-white shadow-sm">六极图</button>
+              <button id="radarModeTriBtn" type="button" class="px-2.5 py-1 rounded-lg text-stone-500 dark:text-stone-400">三角图</button>
+            </div>
+          </div>
+          <div id="radarChartContainer" class="flex-1 min-h-[280px] flex items-center justify-center"></div>
+          <div class="flex items-center justify-center gap-4 text-[11px] text-stone-500 dark:text-stone-400">
+            <span class="inline-flex items-center gap-1.5"><i class="w-3 h-0.5 bg-amber-600 dark:bg-amber-400 inline-block"></i>你的坐标</span>
+            <span class="inline-flex items-center gap-1.5"><i class="w-3 h-0.5 border-t-2 border-dashed border-blue-500 inline-block"></i>第一名流派</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 rounded-3xl bg-white dark:bg-paper-darkCard border border-stone-200/90 dark:border-stone-800 shadow-sm p-5 sm:p-7 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-serif text-lg sm:text-xl font-bold">二维坐标图</h2>
+              <p class="text-[11px] text-stone-500 dark:text-stone-400">点一下圆点，看流派分数和位置</p>
+            </div>
+            <div class="inline-flex flex-wrap rounded-xl bg-stone-100 dark:bg-stone-800 p-0.5 text-[11px] font-medium">
+              <button type="button" data-plane="meta-epist" class="plane-btn px-2.5 py-1 rounded-lg bg-white dark:bg-stone-700 text-stone-900 dark:text-white shadow-sm">世界×方法</button>
+              <button type="button" data-plane="meta-ethic" class="plane-btn px-2.5 py-1 rounded-lg text-stone-500 dark:text-stone-400">世界×人生</button>
+              <button type="button" data-plane="epist-ethic" class="plane-btn px-2.5 py-1 rounded-lg text-stone-500 dark:text-stone-400">方法×人生</button>
+            </div>
+          </div>
+          <div id="scatterChartContainer" class="flex-1 min-h-[295px] flex items-center justify-center"></div>
+          <div id="scatterTooltip" class="rounded-xl bg-stone-50 dark:bg-stone-800/70 border border-stone-200 dark:border-stone-700 px-3 py-2 text-xs text-stone-600 dark:text-stone-300 text-center">
+            悬停或点击圆点看详情。红圈就是你。
+          </div>
+        </div>
+      </div>
+
+      <!-- Top 3 / Bottom 3 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="rounded-3xl bg-white dark:bg-paper-darkCard border border-stone-200/90 dark:border-stone-800 shadow-sm p-6 space-y-4">
+          <div>
+            <h2 class="font-serif text-lg font-bold">最接近的三种</h2>
+            <p class="text-xs text-stone-500 dark:text-stone-400">距离越短，相似度越高</p>
+          </div>
+          <div id="top3Container" class="space-y-3"></div>
+        </div>
+
+        <div class="rounded-3xl bg-white dark:bg-paper-darkCard border border-stone-200/90 dark:border-stone-800 shadow-sm p-6 space-y-4">
+          <div>
+            <h2 class="font-serif text-lg font-bold">离得最远的三种</h2>
+            <p class="text-xs text-stone-500 dark:text-stone-400">跟你现在的想法差得最多</p>
+          </div>
+          <div id="bottom3Container" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- 邻近流派区别 -->
+      <div class="rounded-3xl bg-white dark:bg-paper-darkCard border border-stone-200/90 dark:border-stone-800 shadow-sm p-6 sm:p-8 space-y-4">
+        <div>
+          <h2 class="font-serif text-xl font-bold">和相近流派差在哪</h2>
+          <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">一句话分清边界，不把相似词搞混</p>
+        </div>
+        <div id="distinctionContainer" class="space-y-3"></div>
+      </div>
+
+      <!-- 整体画像 -->
+      <div class="rounded-3xl bg-stone-900 dark:bg-stone-800 text-stone-100 p-6 sm:p-8 shadow-md border border-stone-800 space-y-4">
+        <div class="text-xs font-semibold tracking-widest text-amber-300">整体画像</div>
+        <h2 class="font-serif text-xl sm:text-2xl font-bold">你的想法总结</h2>
+        <div id="profileSummaryContainer" class="space-y-3 text-sm text-stone-300 leading-relaxed"></div>
+      </div>
+
+      <!-- 32 流派总榜 -->
+      <div class="rounded-3xl bg-white dark:bg-paper-darkCard border border-stone-200/90 dark:border-stone-800 shadow-sm p-5 sm:p-8 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-serif text-xl font-bold">32 种流派完整排行</h2>
+            <p class="text-xs text-stone-500 dark:text-stone-400">点开任意一条，看它的看法和区别</p>
+          </div>
+          <input id="rankingSearchInput" type="search" placeholder="搜流派名或人物..." class="px-3.5 py-2 rounded-xl text-xs sm:text-sm bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 focus:outline-none focus:ring-2 focus:ring-amber-500/40 w-full sm:w-52" />
+        </div>
+        <div id="ranking32Container" class="space-y-2"></div>
+      </div>
+
+      <!-- 底部按钮 -->
+      <div class="rounded-3xl bg-white dark:bg-paper-darkCard border border-stone-200/90 dark:border-stone-800 shadow-sm p-5 sm:p-6 flex flex-wrap items-center justify-center sm:justify-between gap-3">
+        <div class="flex flex-wrap items-center justify-center gap-2.5">
+          <button id="copyReportBtn" type="button" class="px-5 py-3 rounded-2xl bg-stone-900 hover:bg-stone-800 dark:bg-amber-600 dark:hover:bg-amber-500 text-white text-sm font-medium flex items-center gap-2 shadow-sm transition-colors">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>复制结果</span>
+          </button>
+          <button id="editAnswersFromResultBtn" type="button" class="px-4 py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-100 text-sm font-medium transition-colors">
+            回去改答案
+          </button>
+          <button id="upgradeToFullBtn" type="button" class="hidden px-4 py-3 rounded-2xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-sm font-medium transition-colors">
+            补全 60 题
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="retakeBtn" type="button" class="px-4 py-3 rounded-2xl text-sm text-stone-500 hover:text-rose-600 dark:text-stone-400 dark:hover:text-rose-400 transition-colors">
+            重测一次
+          </button>
+          <div id="retakeConfirmBox" class="hidden items-center gap-2 px-3 py-1.5 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/60">
+            <span class="text-xs text-rose-800 dark:text-rose-200">清空重来？</span>
+            <button id="retakeConfirmYes" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-medium">清空</button>
+            <button id="retakeConfirmNo" type="button" class="px-2.5 py-1 rounded-lg text-rose-700 dark:text-rose-300 text-xs">算了</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图五：32 流派百科 ==================== -->
+    <section id="encyclopediaView" class="hidden space-y-6 animate-in">
+      <div class="rounded-3xl bg-white dark:bg-paper-darkCard border border-stone-200 dark:border-stone-800 shadow-sm p-6 sm:p-8 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="font-serif text-2xl font-bold">32 种哲学流派一览</h1>
+            <p class="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-1">分成四大类，公开三维坐标和代表人物。</p>
+          </div>
+          <button id="encycBackBtn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 shrink-0 transition-colors">
+            返回
+          </button>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input id="encycSearchInput" type="search" placeholder="搜流派、英文或哲学家..." class="flex-1 px-4 py-2.5 rounded-xl text-sm bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 focus:outline-none focus:ring-2 focus:ring-amber-500/40" />
+          <select id="encycGroupFilter" class="px-4 py-2.5 rounded-xl text-sm bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 focus:outline-none focus:ring-2 focus:ring-amber-500/40">
+            <option value="all">全部分类（32）</option>
+            <option value="exist_life">存在与生命（8）</option>
+            <option value="reason_emp">理性与经验（8）</option>
+            <option value="ethics_act">伦理与实践（8）</option>
+            <option value="east_skept">东方与解构（8）</option>
+          </select>
+        </div>
+        <div id="encycList" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图六：算法透明与校验 ==================== -->
+    <section id="methodologyView" class="hidden space-y-6 animate-in">
+      <div class="rounded-3xl bg-white dark:bg-paper-darkCard border border-stone-200 dark:border-stone-800 shadow-sm p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="font-serif text-2xl font-bold">算法说明与实时校验</h1>
+            <p class="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-1">所有权重都在明面上。这里直接读取题库跑一遍检测。</p>
+          </div>
+          <button id="methodBackBtn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 shrink-0 transition-colors">
+            返回
+          </button>
+        </div>
+
+        <div id="liveAuditCards" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+
+        <div class="space-y-4 text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
+          <div class="rounded-2xl bg-stone-50 dark:bg-stone-900/70 border border-stone-200 dark:border-stone-800 p-4 space-y-2">
+            <h2 class="font-serif text-base font-bold text-stone-900 dark:text-white">1. 怎么给题打分</h2>
+            <p><strong>态度题：</strong>非常同意 = +2，同意 = +1，中立 = 0，不同意 = -1，非常不同意 = -2。正向题乘 +1，反向题乘 -1。正反题数量对等，防顺手全选同意。</p>
+            <p><strong>情景题：</strong>A 到 D 各有固定分值（在 -2 到 +2 之间），顺序打乱。选项 <strong>E「视情况而定」</strong>不加分也不减分，也不算进方向分母，只降低该轴的确定性。</p>
+          </div>
+
+          <div class="rounded-2xl bg-stone-50 dark:bg-stone-900/70 border border-stone-200 dark:border-stone-800 p-4 space-y-2">
+            <h2 class="font-serif text-base font-bold text-stone-900 dark:text-white">2. 三维坐标怎么算</h2>
+            <p class="font-mono text-xs bg-white dark:bg-stone-800 rounded-xl p-3 border border-stone-200 dark:border-stone-700 overflow-x-auto">
+              AxisScore = ( Σ s_i / Σ max_i ) × 100   （范围 -100 到 +100，只算非 E 题）<br />
+              Certainty = ( Σ max_i / (2 × N_axis) ) × 100   （范围 0% 到 100%）
+            </p>
+            <p>如果某一个维度全选了 E，得分会记为 0，确定性显示 0%。</p>
+          </div>
+
+          <div class="rounded-2xl bg-stone-50 dark:bg-stone-900/70 border border-stone-200 dark:border-stone-800 p-4 space-y-2">
+            <h2 class="font-serif text-base font-bold text-stone-900 dark:text-white">3. 相似度怎么算</h2>
+            <p class="font-mono text-xs bg-white dark:bg-stone-800 rounded-xl p-3 border border-stone-200 dark:border-stone-700 overflow-x-auto">
+              d = √[ (u1 - i1)² + (u2 - i2)² + (u3 - i3)² ]<br />
+              D_max = 200√3 ≈ 346.41<br />
+              Match% = max( 0, (1 - d / D_max) × 100 )
+            </p>
+            <p>坐标完全重合就是 100%。站在对角两端就是 0%。前几名差距在 3% 以内时，页面会直接提醒你属于相近或混合立场。</p>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <h2 class="font-serif text-base font-bold">题库平衡表</h2>
+          <div id="vectorAuditTable" class="overflow-x-auto rounded-2xl border border-stone-200 dark:border-stone-800"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-5xl w-full mx-auto px-4 sm:px-6 pb-8 pt-2 text-center text-[11px] text-stone-400 dark:text-stone-500">
+    单文件静态网页 · 全部运算留在本地浏览器 · 不收集任何数据
+  </footer>
+
+  <!-- 悬浮提示 -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 px-4 py-2.5 rounded-2xl bg-stone-900 dark:bg-white text-white dark:text-stone-900 text-xs sm:text-sm font-medium shadow-xl max-w-[90vw] text-center"></div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 哲学坐标 · 32种哲学主义测试平台
+     * 文案原则：短句直说，少堆定语，易读顺口
+     * 计算原则：零随机，正反平衡，三维欧氏距离，E 选项不扭曲方向
+     * ============================================================================
+     */
+
+    // ---------------- 一、三维度信息 ----------------
+    const AXES_META = {
+      meta: {
+        id: 'meta', name: '世界观', en: 'Reality',
+        negLabel: '物质自然',
+        posLabel: '精神理念',
+        badgeClass: 'bg-meta-50 dark:bg-amber-950/50 text-meta-600 dark:text-meta-400 border-meta-100 dark:border-amber-900/50'
+      },
+      epist: {
+        id: 'epist', name: '方法论', en: 'Knowledge',
+        negLabel: '直觉怀疑',
+        posLabel: '理性逻辑',
+        badgeClass: 'bg-epist-50 dark:bg-blue-950/50 text-epist-600 dark:text-epist-400 border-epist-100 dark:border-blue-900/50'
+      },
+      ethic: {
+        id: 'ethic', name: '人生观', en: 'Ethics',
+        negLabel: '个人当下',
+        posLabel: '责任法则',
+        badgeClass: 'bg-ethic-50 dark:bg-teal-950/50 text-ethic-600 dark:text-ethic-400 border-ethic-100 dark:border-teal-900/50'
+      }
+    };
+
+    const GROUP_NAMES = {
+      exist_life: '存在与生命',
+      reason_emp: '理性与经验',
+      ethics_act: '伦理与实践',
+      east_skept: '东方与解构'
+    };
+
+    const LIKERT_SCALE = [
+      { value: 2,  label: '非常同意', short: '非常同意' },
+      { value: 1,  label: '同意',     short: '同意' },
+      { value: 0,  label: '中立',     short: '中立' },
+      { value: -1, label: '不同意',   short: '不同意' },
+      { value: -2, label: '非常不同意', short: '非常不同意' }
+    ];
+
+    // ---------------- 二、32 种哲学流派与三维向量 [世界观, 方法论, 人生观] ----------------
+    const IDEOLOGIES = [
+      // === A. 存在与生命 (8) ===
+      {
+        id: 'existentialism', group: 'exist_life',
+        name: '存在主义', en: 'Existentialism',
+        tier: '现代哲学主潮', origin: '萨特、波伏娃',
+        vector: [-45, -25, -55],
+        core: '人先来到世上，再决定自己是谁。没有现成剧本，全靠选择。',
+        metaPos: '多半立足现实世界，不指望上天安排命运。',
+        epistPos: '重视亲身经历和自由选择，不迷信死板公式。',
+        ethicPos: '个人自由放在最前。但你做了选择，就得自己担责。',
+        diff: '和荒诞主义比，它更强调自己去造意义。和虚无主义比，它不觉得一切都无所谓。'
+      },
+      {
+        id: 'absurdism', group: 'exist_life',
+        name: '荒诞主义', en: 'Absurdism',
+        tier: '现代哲学流派', origin: '加缪',
+        vector: [-72, -62, -60],
+        core: '人想找答案，宇宙却沉默不语。看清这个落差，然后清醒地活下去。',
+        metaPos: '只信眼前的阳光、海风和身体。不编来世童话。',
+        epistPos: '不信包治百病的宏大理论。也不强求硬凑答案。',
+        ethicPos: '拒绝假装和演戏。趁着活着，痛痛快快去体验当下。',
+        diff: '和存在主义比，它不急着给人生补上新意义。和悲观论比，它觉得清醒本身就很痛快。'
+      },
+      {
+        id: 'optimistic_nihilism', group: 'exist_life',
+        name: '乐观虚无主义', en: 'Optimistic Nihilism',
+        tier: '当代世俗思潮', origin: '尼采欢悦面、当代通俗哲学',
+        vector: [-88, -42, -78],
+        core: '宇宙没给你定任务。正因如此，你可以轻松点，去过自己喜欢的日子。',
+        metaPos: '彻底的物质自然观。没有神，也没有注定的使命。',
+        epistPos: '不抓着终极真理不放。边走边玩，错了也能翻篇。',
+        ethicPos: '卸下沉重包袱。追求快乐、好奇心和当下的好体验。',
+        diff: '和悲观论正好相反：没意义不叫绝望，叫自由。和犬儒比，它心态更轻盈开放。'
+      },
+      {
+        id: 'pessimism', group: 'exist_life',
+        name: '意志悲观论', en: 'Philosophical Pessimism',
+        tier: '经典哲学体系', origin: '叔本华',
+        vector: [65, -45, -22],
+        core: '欲望永不满足，人生免不了受苦。看透这股盲目冲动，才能安静下来。',
+        metaPos: '世界背后藏着盲目的生命意志。物质只是它的表象。',
+        epistPos: '理性常常给欲望找借口。艺术和同情反而能看清真相。',
+        ethicPos: '少贪少争，退后一步。借静心和慈悲减轻痛苦。',
+        diff: '和佛教很像，都看破欲望。区别在于它底色更冷峻，不讲轮回解脱。'
+      },
+      {
+        id: 'nietzschean', group: 'exist_life',
+        name: '尼采哲学', en: 'Nietzscheanism',
+        tier: '现代哲学流派', origin: '尼采',
+        vector: [-30, -78, -88],
+        core: '旧的信仰倒塌了。别软弱逃避，用生命力重定你自己的价值。',
+        metaPos: '看重此岸的血肉和生命冲动。批判彼岸幻觉。',
+        epistPos: '质疑死板的理性崇拜。真理常带着视角和力量。',
+        ethicPos: '摆脱羊群道德。大胆创造属于强者的自我和美。',
+        diff: '和斯多葛比，它不压抑热情，反而鼓励燃烧。和犬儒比，它不靠退避清贫，要主动创造。'
+      },
+      {
+        id: 'phenomenology', group: 'exist_life',
+        name: '现象学', en: 'Phenomenology',
+        tier: '现代哲学方法', origin: '胡塞尔、梅洛-庞蒂',
+        vector: [28, -12, -18],
+        core: '先收起成见和旧理论。回到事情本身，看清意识怎么感知世界。',
+        metaPos: '看重意识与世界相遇的过程。不硬切主客两半。',
+        epistPos: '先细致描述体验，再谈抽象推演。',
+        ethicPos: '注重活生生的感知和处境。立场偏向温和开放。',
+        diff: '和经验主义比，它不只看零碎感官数据，更在意完整体验。和存在主义比，它更偏认识方法。'
+      },
+      {
+        id: 'hermeneutics', group: 'exist_life',
+        name: '诠释学', en: 'Hermeneutics',
+        tier: '现代人文哲学', origin: '伽达默尔',
+        vector: [35, -35, 38],
+        core: '理解不是照抄标准答案。它是一场古今对话，也是人与传统的相遇。',
+        metaPos: '重视语言、历史和精神文化。人不只是冷冰冰的物体。',
+        epistPos: '反对纯靠公式理解人生。真理解要靠体会和对话。',
+        ethicPos: '尊重历史积累和共同传统，在交流里慢慢更新共识。',
+        diff: '和后现代比，它不急着把传统拆碎，更想倾听传统。和理性主义比，它更看重语境。'
+      },
+      {
+        id: 'kierkegaard', group: 'exist_life',
+        name: '存在信仰派', en: 'Kierkegaardian Existentialism',
+        tier: '宗教存在哲学', origin: '克尔凯郭尔',
+        vector: [85, -80, 12],
+        core: '光靠理性跨不过人生的焦虑。最关键的一步，得靠个体纵身一跃去信。',
+        metaPos: '相信理性之上有神圣与永恒。那是灵魂的归宿。',
+        epistPos: '看轻冷冰冰的哲学体系。真理是活在心里的真诚。',
+        ethicPos: '每个人都要独自面对内心和神圣。既谈自由，也讲敬畏。',
+        diff: '和萨特存在主义方向相反，它通向信仰而非无神。和经院哲学比，它拒绝用逻辑证明信仰。'
+      },
+
+      // === B. 理性与经验 (8) ===
+      {
+        id: 'rationalism', group: 'reason_emp',
+        name: '理性主义', en: 'Rationalism',
+        tier: '经典认识论传统', origin: '笛卡尔、莱布尼茨',
+        vector: [68, 88, 12],
+        core: '感官有时会骗人。真正靠得住的知识，要从清晰的心灵和严密推理里来。',
+        metaPos: '重视独立的心灵、数学秩序和先天理念。',
+        epistPos: '坚信逻辑推演。怀疑一切经不起推理的说法。',
+        ethicPos: '靠理性分清对错，保持稳妥节制。',
+        diff: '和经验主义正好对着干：一个信大脑推演，一个信眼见为实。和斯宾诺莎比，它更常保留二元视角。'
+      },
+      {
+        id: 'empiricism', group: 'reason_emp',
+        name: '经验主义', en: 'Empiricism',
+        tier: '经典认识论传统', origin: '洛克、休谟',
+        vector: [-55, 58, -10],
+        core: '大脑起初像白纸。所有知识都从看、听、摸和日常经验里攒出来。',
+        metaPos: '扎根具体世界，对空谈的灵魂和玄学保持戒备。',
+        epistPos: '看重观察、证据和验证。没有依据的大话先放一边。',
+        ethicPos: '顺着人之常情和现实后果处事，不苛求完人。',
+        diff: '和逻辑实证比，它对日常模糊经验更包容。和怀疑论比，它仍信任科学归纳能帮上忙。'
+      },
+      {
+        id: 'logical_positivism', group: 'reason_emp',
+        name: '逻辑实证主义', en: 'Logical Positivism',
+        tier: '20世纪分析传统', origin: '维也纳学派',
+        vector: [-88, 92, 5],
+        core: '一句话要算有意义，要么合乎逻辑，要么能被验证。其余空话一律删掉。',
+        metaPos: '拒绝不可验证的形而上学。只承认实打实的物理世界。',
+        epistPos: '极度推崇严密逻辑、清晰语言和实验校验。',
+        ethicPos: '认为道德判断常带情绪色彩，重心放在弄清事实。',
+        diff: '和科学自然主义比，它更执着于语言和逻辑边界。和实用主义比，它不接受“管用就算真”。'
+      },
+      {
+        id: 'scientific_naturalism', group: 'reason_emp',
+        name: '科学自然主义', en: 'Scientific Naturalism',
+        tier: '当代主流立场', origin: '奎因、现代物理主义',
+        vector: [-92, 68, 35],
+        core: '世间没有超自然力量。想搞懂世界和人，最好的工具就是持续进步的科学。',
+        metaPos: '万物都归于物理、化学与演化规律。意识也是大脑产物。',
+        epistPos: '信证据、重纠错。理论随时能按新发现修改。',
+        ethicPos: '用理性解决健康、环境和社会问题，少靠口号。',
+        diff: '和逻辑实证比，它更灵活，不苛求一句一验证。和乐观虚无比，它更重视建设秩序和公共福祉。'
+      },
+      {
+        id: 'pragmatism', group: 'reason_emp',
+        name: '实用主义', en: 'Pragmatism',
+        tier: '现代哲学传统', origin: '威廉·詹姆斯、杜威',
+        vector: [-48, 32, 32],
+        core: '别只在纸面上争个没完。一个想法好不好，拿去试试看管不管用就知道。',
+        metaPos: '不纠结终极本质，重点看人和环境怎么互动。',
+        epistPos: '真知在行动和试错里长大。逻辑是用来解决问题的工具。',
+        ethicPos: '看重合作、民主沟通和实实在在改善生活。',
+        diff: '和功利主义比，它不只算快乐总量，更在意试错过程。和经验主义比，它更强调人能主动改造现实。'
+      },
+      {
+        id: 'spinozism', group: 'reason_emp',
+        name: '斯宾诺莎主义', en: 'Spinozism',
+        tier: '经典哲学体系', origin: '斯宾诺莎',
+        vector: [48, 85, 58],
+        core: '神就是自然本身。万物按严密必然性运转。想通这一点，心就自由了。',
+        metaPos: '物质和精神是一体两面。天地间只有同一个大整体。',
+        epistPos: '像推几何题一样梳理世界和情绪。',
+        ethicPos: '不为无谓爱恨所困。用清醒的理解换取平和与善意。',
+        diff: '和传统宗教不同，它反对人格化的神。和斯多葛比，它搭出了更庞大的几何形而上学。'
+      },
+      {
+        id: 'platonism', group: 'reason_emp',
+        name: '柏拉图理念论', en: 'Platonism',
+        tier: '经典哲学体系', origin: '柏拉图',
+        vector: [92, 78, 65],
+        core: '眼前的事物会变会坏。背后的真、善、美和数学理念，才是永恒真实。',
+        metaPos: '理念世界高于物质世界。肉眼看到的只是影子。',
+        epistPos: '靠理性辩证走出洞穴，一步步看清永恒真理。',
+        ethicPos: '追求灵魂和谐与城邦正义。理性应当管住欲望。',
+        diff: '和亚里士多德相反，它觉得真理在彼岸高处。和黑格尔比，它的理念是永恒不变的。'
+      },
+      {
+        id: 'hegelianism', group: 'reason_emp',
+        name: '黑格尔唯心论', en: 'Hegelian Idealism',
+        tier: '经典哲学体系', origin: '黑格尔',
+        vector: [88, 55, 88],
+        core: '世界不是静止死物。精神在冲突与和解中一路往前走，历史有它的方向。',
+        metaPos: '万事万物背后，是不断成长的绝对精神。',
+        epistPos: '靠正、反、合的辩证眼光看矛盾，不看死板一面。',
+        ethicPos: '个人的真自由，要落在家庭、社会和法治共同体里。',
+        diff: '和柏拉图比，它的真理是活的、随历史展开的。和康德比，它更强调具体社群和制度。'
+      },
+
+      // === C. 伦理与实践 (8) ===
+      {
+        id: 'kantianism', group: 'ethics_act',
+        name: '康德义务论', en: 'Kantian Deontology',
+        tier: '经典伦理学派', origin: '康德',
+        vector: [52, 82, 92],
+        core: '对不对不能只看划不划算。人本身就是目的，谁都不能拿别人当工具。',
+        metaPos: '区分现象与本源，敬畏人内心那份超越欲望的道德律。',
+        epistPos: '凭纯粹理性检验原则：如果人人都这么做，行不行得通？',
+        ethicPos: '底线就是底线。说真话、守信用，不看私心和心情。',
+        diff: '和功利主义正面冲突：它绝不为了多数人开心牺牲一个无辜者。和儒家比，它靠冷峻理性而非人情伦理。'
+      },
+      {
+        id: 'utilitarianism', group: 'ethics_act',
+        name: '功利主义', en: 'Utilitarianism',
+        tier: '经典伦理学派', origin: '边沁、密尔',
+        vector: [-68, 62, 78],
+        core: '判断一件事好不好，看结果。能减少痛苦、增加多数人快乐，就是好办法。',
+        metaPos: '扎根现实苦乐。人会疼也会笑，这才是最实在的尺子。',
+        epistPos: '用理性冷静比较得失，尽量少靠空洞教条。',
+        ethicPos: '每个人的幸福都算数。追求最大多数人的共同福祉。',
+        diff: '和康德义务论正好相反，它盯结果不盯死规矩。和理性利己不同，它把陌生人的幸福同样算进去。'
+      },
+      {
+        id: 'virtue_ethics', group: 'ethics_act',
+        name: '德性伦理', en: 'Virtue Ethics',
+        tier: '经典伦理学派', origin: '亚里士多德',
+        vector: [-22, 55, 76],
+        core: '重点不是死记几条戒律，而是把人修好。养出勇气、节制和智慧，日子自然丰盈。',
+        metaPos: '扎根现实生活，重视人的潜能和生长规律。',
+        epistPos: '讲中庸和分寸。靠理性经验在两个极端间找平衡。',
+        ethicPos: '长期修养好品格。在友谊和社区里一起过上好生活。',
+        diff: '和功利主义、义务论比，它先问“我想成为什么人”，再问“这一步怎么走”。'
+      },
+      {
+        id: 'stoicism', group: 'ethics_act',
+        name: '斯多葛主义', en: 'Stoicism',
+        tier: '经典生活哲学', origin: '爱比克泰德、奥勒留',
+        vector: [12, 78, 62],
+        core: '分清什么归你管，什么不归你管。管好自己的念头和行动，风浪来了也能站稳。',
+        metaPos: '相信自然自有理性秩序。接纳无法改变的事。',
+        epistPos: '遇事退半步冷静看。不让怒火和幻想带节奏。',
+        ethicPos: '克己、担当、守本分。哪怕没人鼓掌，也把事做好。',
+        diff: '和道家比，它更强调责任和理性自律。和伊壁鸠鲁比，它不怕吃苦，把品格看得比舒适重。'
+      },
+      {
+        id: 'epicureanism', group: 'ethics_act',
+        name: '伊壁鸠鲁主义', en: 'Epicureanism',
+        tier: '经典生活哲学', origin: '伊壁鸠鲁',
+        vector: [-78, 28, -58],
+        core: '真正的快乐不是大吃大喝，而是身体无痛、心里不慌。守着几位好朋友就很够。',
+        metaPos: '世界是原子聚散。不怕神罚，也不必畏惧死后。',
+        epistPos: '用常识和理性看清真正需要什么，砍掉多余欲望。',
+        ethicPos: '远离名利内卷。追求安静、健康、节制的小日子。',
+        diff: '不是放纵享乐！它和大众误解正好相反，推崇极简和克制。和斯多葛比，它不想去扛太多公共重任。'
+      },
+      {
+        id: 'cynicism', group: 'ethics_act',
+        name: '犬儒主义', en: 'Cynicism',
+        tier: '经典生活哲学', origin: '第欧根尼',
+        vector: [-62, -48, -92],
+        core: '面子、地位和虚套全是累赘。甩掉多余东西，像自然界那样坦荡活着。',
+        metaPos: '只认自然本能，嘲笑人造出来的各种排场。',
+        epistPos: '爱用直白刺人的行为戳穿虚伪，懒得讲繁琐理论。',
+        ethicPos: '极简自律，彻底我行我素。不在乎旁人怎么评判。',
+        diff: '古典犬儒不是“冷漠躺平算计”，而是真诚到刺眼。和伊壁鸠鲁比，它更狠、更敢当面冒犯世俗。'
+      },
+      {
+        id: 'care_ethics', group: 'ethics_act',
+        name: '关怀伦理', en: 'Ethics of Care',
+        tier: '当代伦理学派', origin: '吉利根、诺丁斯',
+        vector: [-25, -42, 68],
+        core: '人生不是冷冰冰的算术题。真正的善意，落在倾听、体谅和照顾身边具体的人。',
+        metaPos: '立足真实的家庭与人际关系，不抽离成抽象概念。',
+        epistPos: '重视共情、直觉和具体处境。少用一条尺子量天下。',
+        ethicPos: '把脆弱者的需要和彼此牵挂放在首位。',
+        diff: '和康德义务论比，它不迷信冷硬原则。和功利主义比，它不把人折算成数字加减。'
+      },
+      {
+        id: 'rational_egoism', group: 'ethics_act',
+        name: '理性利己主义', en: 'Rational Egoism',
+        tier: '当代个人哲学', origin: '现代客观主义脉络',
+        vector: [-52, 72, -82],
+        core: '诚实靠自己创造价值、过好这一生，没什么可愧疚的。每个人都该为自己活。',
+        metaPos: '现实就是现实。不搞一厢情愿的幻想和牺牲神话。',
+        epistPos: '信逻辑，讲事实，独立思考，不盲从群体意见。',
+        ethicPos: '反对被迫自我牺牲。光明正大争取自身幸福，也不占人便宜。',
+        diff: '和无底线自私不同，它讲究讲理、独立、自食其力。和功利主义相反，它不要求你替陌生人让利。'
+      },
+
+      // === D. 东方与解构 (8) ===
+      {
+        id: 'confucianism', group: 'east_skept',
+        name: '儒家思想', en: 'Confucianism',
+        tier: '东方经典传统', origin: '孔子、孟子',
+        vector: [28, 35, 92],
+        core: '人不能只顾自己。从修身、待家人做起，讲仁义礼智，一步步撑起社会秩序。',
+        metaPos: '敬畏天道，更看重人间伦理。把精力花在今生。',
+        epistPos: '重学、重思、重践行。在日常交往里琢磨分寸。',
+        ethicPos: '有担当、守礼节、爱家人也顾天下。讲究长幼有序和互助。',
+        diff: '和道家比，它更积极入世、看重规矩。和康德比，它的道德从亲情推开，更有温度。'
+      },
+      {
+        id: 'daoism', group: 'east_skept',
+        name: '道家思想', en: 'Daoism',
+        tier: '东方经典传统', origin: '老子、庄子',
+        vector: [-22, -78, -28],
+        core: '万物有它自己的节奏。少硬拧、少演戏、少贴标签，顺势而行才自在。',
+        metaPos: '看重自然流转的“道”。它无形无名，却生出万物。',
+        epistPos: '警惕死板的字眼和争辩。太精明反而看不见整体。',
+        ethicPos: '留点空白，放点松弛。不强求赢，守住本真最要紧。',
+        diff: '和儒家比，它劝人卸掉礼教包袱。和犬儒比，它温润柔和，不靠对抗世俗显摆自己。'
+      },
+      {
+        id: 'buddhism', group: 'east_skept',
+        name: '佛教哲学', en: 'Buddhist Philosophy',
+        tier: '东方经典传统', origin: '龙树、大乘与早期佛学',
+        vector: [78, -42, 85],
+        core: '一切事物都在变化，没有谁能抓死不变。放下执念，用智慧和慈悲看待众生。',
+        metaPos: '世间现象依缘而起，本无永恒实体。超越表象苦海。',
+        epistPos: '靠静观内省体悟实相，不光停在书本概念里。',
+        ethicPos: '既求解脱，也重悲悯。愿一切生命都能离苦得乐。',
+        diff: '和意志悲观论比，它认为痛苦有出口。和禅宗比，它的教义和慈悲发愿更完整系统。'
+      },
+      {
+        id: 'zen', group: 'east_skept',
+        name: '禅宗思想', en: 'Zen Philosophy',
+        tier: '东方直觉传统', origin: '惠能、临济',
+        vector: [48, -92, -32],
+        core: '道理讲得再多也没用。饿了吃饭，困了睡觉，当下这一念清醒就是真相。',
+        metaPos: '不远求外在神灵。自心当下即是圆满。',
+        epistPos: '不立文字，直指人心。打破一切多余的分别念。',
+        ethicPos: '活在眼前，少钻牛角尖。卸下执着就能自得其乐。',
+        diff: '和传统佛学比，它更利落干脆、少繁琐仪式。和道家比，它更聚焦当下的觉察功夫。'
+      },
+      {
+        id: 'vedanta', group: 'east_skept',
+        name: '不二论', en: 'Advaita Vedanta',
+        tier: '印度古典哲学', origin: '商羯罗',
+        vector: [95, -18, 42],
+        core: '看起来千差万别的你我万物，本质原是同一个永恒实在。',
+        metaPos: '宇宙终极是纯粹意识“梵”。日常分别只是暂时的幻象。',
+        epistPos: '用分辨力剥开假象，最终回到超越言辞的证悟。',
+        ethicPos: '看清万物同源，自然少了对立、多出平静与善意。',
+        diff: '和佛教比，它肯定背后有个不变的终极意识“梵”，而不是彻底的空。和柏拉图比，它更重内在证悟。'
+      },
+      {
+        id: 'pyrrhonism', group: 'east_skept',
+        name: '古典怀疑论', en: 'Pyrrhonism',
+        tier: '古典认识论派', origin: '皮浪、塞克斯都',
+        vector: [-18, -92, 12],
+        core: '每种说法都能找到同样响的反驳。别急着下结论，放下执拗，心里就安静了。',
+        metaPos: '对世界终极到底是什么，不肯定也不否定。',
+        epistPos: '遇事都打个问号。保持悬置，拒绝武断。',
+        ethicPos: '平时照常守着风俗生活，心里却不被死理折磨。',
+        diff: '和后现代比，它不忙着揭发权力，只求心里清静。和虚无主义比，它连“没有意义”都不下死结论。'
+      },
+      {
+        id: 'postmodernism', group: 'east_skept',
+        name: '后现代主义', en: 'Postmodernism',
+        tier: '当代批判思潮', origin: '德里达、福柯',
+        vector: [-58, -88, 12],
+        core: '别轻信那些“唯一标准答案”。很多所谓真理和正常，背后都藏着谁在说了算。',
+        metaPos: '怀疑固定不变的本质。重视社会环境和语言怎么造出现实。',
+        epistPos: '拆解宏大叙事和二元标签。允许不同视角并存。',
+        ethicPos: '多听边缘人和少数者的声音，警惕单一规则压人。',
+        diff: '和古典怀疑论比，它带着强烈的现实批判感。和存在主义比，它更关注话语和权力，不只讲个人自由。'
+      },
+      {
+        id: 'historical_materialism', group: 'east_skept',
+        name: '历史唯物主义', en: 'Historical Materialism',
+        tier: '政治与社会哲学', origin: '马克思、恩格斯',
+        vector: [-92, 48, 88],
+        core: '空喊口号改不了世界。看清谁在干活、资源怎么分，再用行动打破不公。',
+        metaPos: '物质生产和生活条件是根本。观念跟着现实变。',
+        epistPos: '冷静分析利益结构与历史矛盾，理论还要回到实践。',
+        ethicPos: '关注大众处境。不只是解释世界，更要改造世界。',
+        diff: '和黑格尔相反，它把推动历史的力量从“精神”拉回“物质”。和科学自然主义比，它更强调群体解放。'
+      }
+    ];
+
+    // ---------------- 三、60 道短句平衡题库 ----------------
+    // core: true 入选 30 题极速版
+    // 极速版态度题正反轮换：meta 3:2, epist 2:3, ethic 3:2（总计 8:7）
+    // 完整版态度题正反：每轴严格 5:5（总计 15:15）
+    const RAW_QUESTIONS = [
+      // ======= 世界观 · 态度题 (10: 5+ / 5-) =======
+      {
+        id: 'm_a1', axis: 'meta', type: 'attitude', polarity: 1, core: true,
+        text: '宇宙不只是一堆粒子。背后或许还有意识或灵性。'
+      },
+      {
+        id: 'm_a2', axis: 'meta', type: 'attitude', polarity: -1, core: true,
+        text: '死后什么也没有。意识只存在于活着的大脑里。'
+      },
+      {
+        id: 'm_a3', axis: 'meta', type: 'attitude', polarity: 1, core: true,
+        text: '美和善这些看不见的东西，本身是真实存在的。'
+      },
+      {
+        id: 'm_a4', axis: 'meta', type: 'attitude', polarity: -1, core: true,
+        text: '世界按物理规律运转。没有谁在暗中安排一切。'
+      },
+      {
+        id: 'm_a5', axis: 'meta', type: 'attitude', polarity: 1, core: true,
+        text: '只靠科学仪器，测不出生命的全部真相。'
+      },
+      {
+        id: 'm_a6', axis: 'meta', type: 'attitude', polarity: -1, core: false,
+        text: '所谓的灵魂，其实只是身体活动的结果。'
+      },
+      {
+        id: 'm_a7', axis: 'meta', type: 'attitude', polarity: 1, core: false,
+        text: '我们摸到的现实，也许只是更深实在的投影。'
+      },
+      {
+        id: 'm_a8', axis: 'meta', type: 'attitude', polarity: -1, core: false,
+        text: '想搞懂人心，先研究神经和环境。少谈玄学。'
+      },
+      {
+        id: 'm_a9', axis: 'meta', type: 'attitude', polarity: 1, core: false,
+        text: '万物之间有种精神联系，不只是冰冷的碰撞。'
+      },
+      {
+        id: 'm_a10', axis: 'meta', type: 'attitude', polarity: -1, core: false,
+        text: '意义都是人自己想的。星光和石头并不在乎我们。'
+      },
+
+      // ======= 世界观 · 情景题 (10, 5 core) =======
+      {
+        id: 'm_s1', axis: 'meta', type: 'scenario', core: true,
+        context: '情景 · 夜空发呆',
+        text: '半夜抬头看满天星星，心里突然安静下来。你最容易想到：',
+        options: [
+          { key: 'A', score: -2, text: '星光走了几万年才到眼里。万物都是尘埃聚散。' },
+          { key: 'B', score: 2,  text: '宇宙好像有种深邃的意识，正默默包容着我。' },
+          { key: 'C', score: 1,  text: '这些秩序这么工整，背后多半有某种超越的道理。' },
+          { key: 'D', score: -1, text: '规律虽冷，但我此刻吹着风觉得挺舒服。' },
+          { key: 'E', score: null, text: '视情况而定' }
+        ]
+      },
+      {
+        id: 'm_s2', axis: 'meta', type: 'scenario', core: true,
+        context: '情景 · 意识复制',
+        text: '假设有台机器，把你的记忆和脑电路原样复制一份。另一个“你”算真正的你吗？',
+        options: [
+          { key: 'A', score: 2,  text: '不算。肉体和电路复制得再像，也复制不了独有的灵魂。' },
+          { key: 'B', score: -2, text: '当然算。记忆和结构一模一样，人就是信息加肉身。' },
+          { key: 'C', score: -1, text: '刚开机那一刻算。往后各自遇到不同的事，就分开了。' },
+          { key: 'D', score: 1,  text: '很难算。第一视角那份清醒体验，没法挪到别处去。' },
+          { key: 'E', score: null, text: '视情况而定' }
+        ]
+      },
+      {
+        id: 'm_s3', axis: 'meta', type: 'scenario', core: true,
+        context: '情景 · 数学怎么来',
+        text: '你在草稿纸上算出圆周率。这些数学规律，原本在哪？',
+        options: [
+          { key: 'A', score: 1,  text: '它嵌在宇宙结构里。哪怕没人算，它也管用。' },
+          { key: 'B', score: -2, text: '它是人发明的语言工具。方便我们量东西、算账。' },
+          { key: 'C', score: 2,  text: '它住在理念世界里。比桌椅树木还要真实恒久。' },
+          { key: 'D', score: -1, text: '它源于人对现实世界的观察总结。离了现实没法谈。' },
+          { key: 'E', score: null, text: '视情况而定' }
+        ]
+      },
+      {
+        id: 'm_s4', axis: 'meta', type: 'scenario', core: true,
+        context: '情景 · 什么是命运',
+        text: '回头看人生几件巧合，让你走了今天的路。你怎么看“命运”？',
+        options: [
+          { key: 'A', score: 2,  text: '世间真有缘分和安排。很多相遇不是白来的。' },
+          { key: 'B', score: -2, text: '纯粹是概率加选择。事后回看才觉得像写好的。' },
+          { key: 'C', score: -1, text: '环境和基因推着走，人只是在条件里选一条。' },
+          { key: 'D', score: 1,  text: '虽不能算定死，但总有种看不见的趋势牵着人。' },
+          { key: 'E', score: null, text: '视情况而定' }
+        ]
+      },
+      {
+        id: 'm_s5', axis: 'meta', type: 'scenario', core: true,
+        context: '情景 · 面对告别',
+        text: '有人问你，人离开这个世界后会去哪。你最贴近哪种说法？',
+        options: [
+          { key: 'A', score: -1, text: '化成尘土和能量，回到大自然的大循环里。' },
+          { key: 'B', score: 2,  text: '肉体停了，意识或灵魂或许去到另一层境界。' },
+          { key: 'C', score: -2, text: '就像关掉一盏灯，哪也不去，什么都感觉不到。' },
+          { key: 'D', score: 1,  text: '留下的爱和念想，在某种意义上还在延续。' },
+          { key: 'E', score: null, text: '视情况而定' }
+        ]
+      },
+      {
+        id: 'm_s6', axis: 'meta', type: 'scenario', core: false,
+        context: '情景 · 梦境真实感',
+        text: '你做了个特别逼真的梦，醒来一时分不清真假。你的念头是：',
+        options: [
+          { key: 'A', score: -2, text: '大脑睡着时乱放信号而已，醒了摸摸床单就是真的。' },
+          { key: 'B', score: 2,  text: '连眼前的清醒，说不定也是另一种更大的梦。' },
+          { key: 'C', score: 1,  text: '梦里映出平时压在心底的情绪，也算一种精神真实。' },
+          { key: 'D', score: -1, text: '梦只是整理白天的记忆。没必要想太玄。' },
+          { key: 'E', score: null, text: '视情况而定' }
+        ]
+      },
+      {
+        id: 'm_s7', axis: 'meta', type: 'scenario', core: false,
+        context: '情景 · 音乐打动你',
+        text: '一段旋律突然让你红了眼眶。你觉得这种感动从哪来？',
+        options: [
+          { key: 'A', score: 1,  text: '它戳中了人类共同的精神共鸣，不只是一串声音。' },
+          { key: 'B', score: -2, text: '声波刺激耳朵和大脑，触发了化学反应和回忆。' },
+          { key: 'C', score: 2,  text: '它碰到了灵魂里本来就有的美和崇高。' },
+          { key: 'D', score: -1, text: '是文化和过往经历养出的条件反射。' },
+          { key: 'E', score: null, text: '视情况而定' }
+        ]
+      },
+      {
+        id: 'm_s8', axis: 'meta', type: 'scenario', core: false,
+        context: '情景 · 虚拟世界',
+        text: '以后技术发达，如果能永远住在体验满分的模拟世界里。你怎么看？',
+        options: [
+          { key: 'A', score: -2, text: '都是电信号，只要感觉一样真实，住进去也没差。' },
+          { key: 'B', score: 2,  text: '那是假的。没有真正的生命与灵魂交流，再爽也空。' },
+          { key: 'C', score: -1, text: '体验是真的，但脱离物理世界终究不踏实。' },
+          { key: 'D', score: 1,  text: '真实不只是刺激感官，还得看里面有没有真的精神意义。' },
+          { key: 'E', score: null, text: '视情况而定' }
+        ]
+      },
+      {
+        id: 'm_s9', axis: 'meta', type: 'scenario', core: false,
+        context: '情景 · 树木和人',
+        text: '走在老树林里，你觉得自己和这些树是什么关系？',
+        options: [
+          { key: 'A', score: 2,  text: '万物同源。我们和树分享着同一股大精神。' },
+          { key: 'B', score: -2, text: '基因相似罢了，都是地球上各自演化的生物。' },
+          { key: 'C', score: 1,  text: '树林有股安静的气场，能让浮躁的心定下来。' },
+          { key: 'D', score: -1, text: '生态上互相依存，但树没有人的主观心思。' },
+          { key: 'E', score: null, text: '视情况而定' }
+        ]
+      },
+      {
+        id: 'm_s10', axis: 'meta', type: 'scenario', core: false,
+        context: '情景 · 历史走向',
+        text: '回看几千年人类历史，觉得它在朝什么方向走吗？',
+        options: [
+          { key: 'A', score: -1, text: '跟着工具、粮食和资源走。条件变了，人心跟着变。' },
+          { key: 'B', score: 2,  text: '有个大精神在慢慢觉醒，推动人走向更自由更高处。' },
+          { key: 'C', score: -2, text: '没方向。就是一代代人按本能试错、繁荣又崩塌。' },
+          { key: 'D', score: 1,  text: '起起伏伏里，人确实在一点点积累更深的智慧。' },
+          { key: 'E', score: null, text: '视情况而定' }
+        ]
+      },
+
+      // ======= 方法论 · 态度题 (10: 5+ / 5-) =======
+      {
+        id: 'k_a1', axis: 'epist', type: 'attitude', polarity: -1, core: true,
+        text: '话说得越绝对，越容易出错。留点怀疑更稳妥。'
+      },
+      {
+        id: 'k_a2', axis: 'epist', type: 'attitude', polarity: 1, core: true,
+        text: '遇到难题先拆逻辑。靠直觉赌一把很容易翻车。'
+      },
+      {
+        id: 'k_a3', axis: 'epist', type: 'attitude', polarity: -1, core: true,
+        text: '很多道理讲不出来。得亲身去体会，算不出来。'
+      },
+      {
+        id: 'k_a4', axis: 'epist', type: 'attitude', polarity: 1, core: true,
+        text: '只要推理够严密，人就能找到唯一靠谱的答案。'
+      },
+      {
+        id: 'k_a5', axis: 'epist', type: 'attitude', polarity: -1, core: true,
+        text: '所谓客观标准，多半掺着某群人的立场。'
+      },
+      {
+        id: 'k_a6', axis: 'epist', type: 'attitude', polarity: 1, core: false,
+        text: '判断一件事对不对，先看证据。少被情绪带跑。'
+      },
+      {
+        id: 'k_a7', axis: 'epist', type: 'attitude', polarity: -1, core: false,
+        text: '世上哪有标准答案。很多事本来就说不清。'
+      },
+      {
+        id: 'k_a8', axis: 'epist', type: 'attitude', polarity: 1, core: false,
+        text: '一套完整的理论，比零碎的感悟更有用。'
+      },
+      {
+        id: 'k_a9', axis: 'epist', type: 'attitude', polarity: -1, core: false,
+        text: '逻辑只是工具。遇上大事，感受往往更诚实。'
+      },
+      {
+        id: 'k_a10', axis: 'epist', type: 'attitude', polarity: 1, core: false,
+        text: '讲话要清晰明白。少用含糊玄乎的词糊弄人。'
+      },
+
+      // ======= 方法论 · 情景题 (10, 5 core) =======
+      {
+        id: 'k_s1', axis: 'epist', type: 'scenario', core: true,
+        context: '情景 · 两人吵架',
+        text: '两个朋友各执一词，听起来都有点道理。你通常怎么做？',
+        options: [
+          { key: 'A', score: 2,  text: '把事实一条条摊开核对，谁的逻辑更硬就站谁。' },
+          { key: 'B', score: -2, text: '先不下判断。各有各的角度，硬分对错反而武断。' },
+          { key: 'C', score: 1,  text: '听完再找共同规则，用清晰的标准理出个折中。' },
+          { key: 'D', score: -1, text: '留意两人话里的情绪和立场，多体会背后没说出口的。' },
+          { key: 'E', score: null, text: '视情况而定' }
+        ]
+      },
+      {
+        id: 'k_s2', axis: 'epist', type: 'scenario', core: true,
+        context: '情景 · 人生大事',
+        text: '换工作还是留下来，两边差不多。你更信什么来拍板？',
+        options: [
+          { key: 'A', score: -2, text: '听第一直觉。身体觉得舒服的那条，多半不会错。' },
+          { key: 'B', score: 2,  text: '列张表，打分比权重。看哪个长期收益最实在。' },
+          { key: 'C', score: -1, text: '去跟做过的人聊聊感受，不光看冷冰冰的数字。' },
+          { key: 'D', score: 1,  text: '先查清资料和风险，排除最差选项再定。' },
+          { key: 'E', score: null, text: '视情况而定' }
+        ]
+      },
+      {
+        id: 'k_s3', axis: 'epist', type: 'scenario', core: true,
+        context: '情景 · 读到名言',
+        text: '网上疯传一句很酷的哲理，听着挺提神。你的第一反应是：',
+        options: [
+          { key: 'A', score: 2,  text: '先拆解一下。词定义清楚了吗？换个反例行不行？' },
+          { key: 'B', score: -1, text: '不较真词句，只要这句能点醒我当下的心境就行。' },
+          { key: 'C', score: -2, text: '先留个心眼。这话是谁说的？是不是在卖焦虑或套路？' },
+          { key: 'D', score: 1,  text: '看看它能不能用来解决手头实际的问题。' },
+          { key: 'E', score: null, text: '视情况而定' }
+        ]
+      },
+      {
+        id: 'k_s4', axis: 'epist', type: 'scenario', core: true,
+        context: '情景 · 遇到怪事',
+        text: '遇到一件科学一时解释不了的奇事。你会怎么想？',
+        options: [
+          { key: 'A', score: 1,  text: '记下来等证据。现在不懂，不代表以后没规律。' },
+          { key: 'B', score: -2, text: '世界本来就神秘。别什么事都硬往公式里塞。' },
+          { key: 'C', score: 2,  text: '先怀疑是不是看错了或信息不全，核查完再说。' },
+          { key: 'D', score: -1, text: '放开一点，留着好奇和疑问，不必急着定死。' },
+          { key: 'E', score: null, text: '视情况而定' }
+        ]
+      },
+      {
+        id: 'k_s5', axis: 'epist', type: 'scenario', core: true,
+        context: '情景 · 学一门新课',
+        text: '你想彻底弄懂一个陌生的领域，最顺手的路子是：',
+        options: [
+          { key: 'A', score: -1, text: '先动手感受一遍，在碰壁和聊天里慢慢找感觉。' },
+          { key: 'B', score: 2,  text: '先搭好框架和公理，按体系一章一章往下推。' },
+          { key: 'C', score: -2, text: '专找反主流的说法来看，把常见的假设全质疑一遍。' },
+          { key: 'D', score: 1,  text: '边看例子边验证，哪套说法最管用就先留哪套。' },
+          { key: 'E', score: null, text: '视情况而定' }
+        ]
+      },
+      {
+        id: 'k_s6', axis: 'epist', type: 'scenario', core: false,
+        context: '情景 · 看待常识',
+        text: '大家都默认“理所当然”的老常识，你怎么对待它？',
+        options: [
+          { key: 'A', score: -2, text: '越是人人喊对的话，越得拆开看看谁在受益。' },
+          { key: 'B', score: 1,  text: '既然流传这么久，多半有点经验依据，用前再核一下。' },
+          { key: 'C', score: 2,  text: '拿逻辑和实验重新验一遍。对了留下，错了推翻。' },
+          { key: 'D', score: -1, text: '先放在一边，按此时此地的直觉重新体会。' },
+          { key: 'E', score: null, text: '视情况而定' }
+        ]
+      },
+      {
+        id: 'k_s7', axis: 'epist', type: 'scenario', core: false,
+        context: '情景 · 读完一本书',
+        text: '看完一本评价很高的书，朋友问你它到底好在哪。你最看重：',
+        options: [
+          { key: 'A', score: 2,  text: '论点严密，前后不打架，把问题说透了。' },
+          { key: 'B', score: -2, text: '读完心头一震，有种说不清的顿悟和自由感。' },
+          { key: 'C', score: 1,  text: '举的例子扎实，确实能拿来解释现实。' },
+          { key: 'D', score: -1, text: '它打开了新角度，让我不再盯着唯一答案。' },
+          { key: 'E', score: null, text: '视情况而定' }
+        ]
+      },
+      {
+        id: 'k_s8', axis: 'epist', type: 'scenario', core: false,
+        context: '情景 · 改掉偏见',
+        text: '你发现自己过去深信的一个观点其实是错的。你会：',
+        options: [
+          { key: 'A', score: 2,  text: '挺好的，马上查哪里推导错了，更新自己的模型。' },
+          { key: 'B', score: -1, text: '很正常，人看世界本来就会变，接受新的体会就好。' },
+          { key: 'C', score: -2, text: '以后对任何观点都少下死话，连新结论也打个问号。' },
+          { key: 'D', score: 1,  text: '看看错在哪条证据上，以后多核实来源再信。' },
+          { key: 'E', score: null, text: '视情况而定' }
+        ]
+      },
+      {
+        id: 'k_s9', axis: 'epist', type: 'scenario', core: false,
+        context: '情景 · 专家意见',
+        text: '几位权威专家对同一件事说法完全相反。你倾向于：',
+        options: [
+          { key: 'A', score: 1,  text: '看谁的数据和公开方法更透明，按证据权重判断。' },
+          { key: 'B', score: -2, text: '先不信任何人。权威意见有时也只是话语包装。' },
+          { key: 'C', score: 2,  text: '把他们的推演步骤全摆出来，找里面哪步逻辑断了。' },
+          { key: 'D', score: -1, text: '保留悬念，同时留意我自己心里怎么直觉判断。' },
+          { key: 'E', score: null, text: '视情况而定' }
+        ]
+      },
+      {
+        id: 'k_s10', axis: 'epist', type: 'scenario', core: false,
+        context: '情景 · 讨论抽象词',
+        text: '聊起“什么是真正的幸福”这种大话题。你喜欢怎么聊？',
+        options: [
+          { key: 'A', score: -2, text: '聊着玩就行。每个人心里体会都不一样，定义死了无聊。' },
+          { key: 'B', score: 2,  text: '先把“幸福”的定义划清楚，不然大家都在各说各话。' },
+          { key: 'C', score: -1, text: '多讲几个动人的小故事，比拆词干聊更贴近真相。' },
+          { key: 'D', score: 1,  text: '结合真实生活调查，看看哪些做法真让人开心。' },
+          { key: 'E', score: null, text: '视情况而定' }
+        ]
+      },
+
+      // ======= 人生观 · 态度题 (10: 5+ / 5-) =======
+      {
+        id: 'v_a1', axis: 'ethic', type: 'attitude', polarity: 1, core: true,
+        text: '做人要讲规矩。不能光顾着自己痛快。'
+      },
+      {
+        id: 'v_a2', axis: 'ethic', type: 'attitude', polarity: -1, core: true,
+        text: '人生就这一趟。别背那么多使命，先让自己活舒坦。'
+      },
+      {
+        id: 'v_a3', axis: 'ethic', type: 'attitude', polarity: 1, core: true,
+        text: '就算吃亏，也得守住承诺。这是做人的底线。'
+      },
+      {
+        id: 'v_a4', axis: 'ethic', type: 'attitude', polarity: -1, core: true,
+        text: '听从内心去生活，比讨好周围人更重要。'
+      },
+      {
+        id: 'v_a5', axis: 'ethic', type: 'attitude', polarity: 1, core: true,
+        text: '人活着，总要对家人或社会扛起一份责任。'
+      },
+      {
+        id: 'v_a6', axis: 'ethic', type: 'attitude', polarity: -1, core: false,
+        text: '很多道德高帽只是束缚。少管我该怎么活。'
+      },
+      {
+        id: 'v_a7', axis: 'ethic', type: 'attitude', polarity: 1, core: false,
+        text: '人得不断打磨品格。放任自己迟早空虚。'
+      },
+      {
+        id: 'v_a8', axis: 'ethic', type: 'attitude', polarity: -1, core: false,
+        text: '此刻吹到的风和吃到的饭，比空谈未来靠谱多了。'
+      },
+      {
+        id: 'v_a9', axis: 'ethic', type: 'attitude', polarity: 1, core: false,
+        text: '好决定要看能不能让更多人少受一点苦。'
+      },
+      {
+        id: 'v_a10', axis: 'ethic', type: 'attitude', polarity: -1, core: false,
+        text: '人本来就是单独的个体。没必要为不相干的人内耗。'
+      },
+
+      // ======= 人生观 · 情景题 (10, 5 core) =======
+      {
+        id: 'v_s1', axis: 'ethic', type: 'scenario', core: true,
+        context: '情景 · 多出一年自由',
+        text: '不用愁吃穿，多出整整一年自由时光。你最想怎么过？',
+        options: [
+          { key: 'A', score: -2, text: '随心所欲去玩、去睡、去感受。绝不排满日程。' },
+          { key: 'B', score: 2,  text: '去做点对社会有用、能帮更多人改善处境的事。' },
+          { key: 'C', score: 1,  text: '好好自律，读经典、练手艺，把自己修得更稳更强。' },
+          { key: 'D', score: -1, text: '学点纯粹自己好奇的新玩意，不被任何人催着跑。' },
+          { key: 'E', score: null, text: '视情况而定' }
+        ]
+      },
+      {
+        id: 'v_s2', axis: 'ethic', type: 'scenario', core: true,
+        context: '情景 · 善意的谎言',
+        text: '朋友兴冲冲给你看他刚做好的作品，其实很一般。你会：',
+        options: [
+          { key: 'A', score: 2,  text: '客气但照实说。诚实是基本原则，糊弄人不尊重人。' },
+          { key: 'B', score: -2, text: '懒得配合演戏，直接说出我此刻最真实的感受。' },
+          { key: 'C', score: 1,  text: '先肯定他的辛苦，再柔和提一点改进建议，免得伤人。' },
+          { key: 'D', score: -1, text: '随口夸一句算了，图个轻松，省得大家都不自在。' },
+          { key: 'E', score: null, text: '视情况而定' }
+        ]
+      },
+      {
+        id: 'v_s3', axis: 'ethic', type: 'scenario', core: true,
+        context: '情景 · 没人看见时',
+        text: '在完全没人监控也查不到的地方，守规矩会让你耽误十分钟。你会：',
+        options: [
+          { key: 'A', score: 2,  text: '照样守。规矩如果只靠人盯着才算数，那就垮了。' },
+          { key: 'B', score: -2, text: '既然没伤害谁，直接省那十分钟，干嘛为难自己。' },
+          { key: 'C', score: 1,  text: '想着要对得起自己的品格，还是安安静静守完吧。' },
+          { key: 'D', score: -1, text: '看那条规矩本身合不合理。死板没用的就绕开。' },
+          { key: 'E', score: null, text: '视情况而定' }
+        ]
+      },
+      {
+        id: 'v_s4', axis: 'ethic', type: 'scenario', core: true,
+        context: '情景 · 家里期待你',
+        text: '家人希望你走一条安稳体面的老路，你却想干件冷门喜欢的事。你会：',
+        options: [
+          { key: 'A', score: -2, text: '走自己的。人生是我的，不想活成别人的面子。' },
+          { key: 'B', score: 2,  text: '多半妥协。家庭安稳和父母安心，同样是我的责任。' },
+          { key: 'C', score: 1,  text: '认真谈一谈，先兼顾底线，再找双方都能接受的折中。' },
+          { key: 'D', score: -1, text: '先按自己的想法去试，大不了结果自己扛着。' },
+          { key: 'E', score: null, text: '视情况而定' }
+        ]
+      },
+      {
+        id: 'v_s5', axis: 'ethic', type: 'scenario', core: true,
+        context: '情景 · 回头看一生',
+        text: '到老了坐下来回看这辈子，哪种评价最让你觉得没白活？',
+        options: [
+          { key: 'A', score: 2,  text: '“他靠谱、正直，帮身边不少人少吃了苦。”' },
+          { key: 'B', score: -2, text: '“他没违心活过一天，尽兴体验了自己想过的人生。”' },
+          { key: 'C', score: 1,  text: '“他一直稳稳地成长，把自己活得通透又厚实。”' },
+          { key: 'D', score: -1, text: '“他自在洒脱，从没被世俗的尺子吓唬住。”' },
+          { key: 'E', score: null, text: '视情况而定' }
+        ]
+      },
+      {
+        id: 'v_s6', axis: 'ethic', type: 'scenario', core: false,
+        context: '情景 · 捡到东西',
+        text: '你在路边捡到一笔钱，周围没人，要等失主可能耽误你约会。你会：',
+        options: [
+          { key: 'A', score: 2,  text: '原地等或交去登记处。不是自己的东西绝不拿。' },
+          { key: 'B', score: -1, text: '挂个失物招领贴我就先走，尽力了就行，不耽误自己。' },
+          { key: 'C', score: 1,  text: '想想失主这会儿多急，多等一会儿帮人找回来。' },
+          { key: 'D', score: -2, text: '嫌卷进麻烦太累，大概率绕开走掉，或者赶我的约会。' },
+          { key: 'E', score: null, text: '视情况而定' }
+        ]
+      },
+      {
+        id: 'v_s7', axis: 'ethic', type: 'scenario', core: false,
+        context: '情景 · 苦差事来了',
+        text: '大家都不愿意干一份又枯燥又没掌声的活，但总得有人做。你会：',
+        options: [
+          { key: 'A', score: -2, text: '我不抢。没好处也没兴趣，谁爱干谁干。' },
+          { key: 'B', score: 2,  text: '如果轮到我分内，就踏踏实实扛下来，少推诿。' },
+          { key: 'C', score: 1,  text: '把它当成磨练耐心的小功课，安静做好就行。' },
+          { key: 'D', score: -1, text: '先问清楚为啥非做不可。要是形式主义，我就躲。' },
+          { key: 'E', score: null, text: '视情况而定' }
+        ]
+      },
+      {
+        id: 'v_s8', axis: 'ethic', type: 'scenario', core: false,
+        context: '情景 · 友情变淡',
+        text: '曾经要好的朋友越走越远，三观不再合拍。你更倾向：',
+        options: [
+          { key: 'A', score: -2, text: '果断淡出。没必要为了旧情谊硬凑在一起耗神。' },
+          { key: 'B', score: 2,  text: '珍惜老交情，平时遇事还愿意搭把手、尽份情分。' },
+          { key: 'C', score: -1, text: '顺其自然，偶尔想起打个招呼，不强求一定不变。' },
+          { key: 'D', score: 1,  text: '找机会认真聊一次，看能不能留住相互理解的底色。' },
+          { key: 'E', score: null, text: '视情况而定' }
+        ]
+      },
+      {
+        id: 'v_s9', axis: 'ethic', type: 'scenario', core: false,
+        context: '情景 · 陌生人求助',
+        text: '远方发生灾害，朋友圈都在转发捐款。你的反应接近：',
+        options: [
+          { key: 'A', score: 2,  text: '大家都是同类，力所能及就该搭把手，多少是个心意。' },
+          { key: 'B', score: -2, text: '和我距离太远，管好眼前的自己和身边人已经挺累。' },
+          { key: 'C', score: 1,  text: '核实下渠道靠不靠谱，确认真能帮到受苦的人就捐点。' },
+          { key: 'D', score: -1, text: '讨厌跟着情绪打卡。帮不帮全看我此刻真实的想法。' },
+          { key: 'E', score: null, text: '视情况而定' }
+        ]
+      },
+      {
+        id: 'v_s10', axis: 'ethic', type: 'scenario', core: false,
+        context: '情景 · 拼命还是松弛',
+        text: '身边人都在卷成就、拼升职，只有你想早点下班做饭看云。你会：',
+        options: [
+          { key: 'A', score: -2, text: '各过各的。能守住眼前的悠闲，比什么头衔都强。' },
+          { key: 'B', score: 2,  text: '心里会发虚，觉得人还是该上进一点，别浪费才华。' },
+          { key: 'C', score: 1,  text: '不必跟着盲卷，但手里得有一份踏实的本事和担当。' },
+          { key: 'D', score: -1, text: '先按自己的节奏来，舒服够用就好。' },
+          { key: 'E', score: null, text: '视情况而定' }
+        ]
+      }
+    ];
+
+    // 交错排列，避免一直连答同一类题
+    const QUESTION_MAP = Object.fromEntries(RAW_QUESTIONS.map(q => [q.id, q]));
+    const INTERLEAVED_ORDER = [
+      'm_a1', 'k_a1', 'v_a1', 'm_s1', 'k_s1', 'v_s1',
+      'm_a2', 'k_a2', 'v_a2', 'm_s2', 'k_s2', 'v_s2',
+      'm_a3', 'k_a3', 'v_a3', 'm_s3', 'k_s3', 'v_s3',
+      'm_a4', 'k_a4', 'v_a4', 'm_s4', 'k_s4', 'v_s4',
+      'm_a5', 'k_a5', 'v_a5', 'm_s5', 'k_s5', 'v_s5',
+      'm_a6', 'k_a6', 'v_a6', 'm_s6', 'k_s6', 'v_s6',
+      'm_a7', 'k_a7', 'v_a7', 'm_s7', 'k_s7', 'v_s7',
+      'm_a8', 'k_a8', 'v_a8', 'm_s8', 'k_s8', 'v_s8',
+      'm_a9', 'k_a9', 'v_a9', 'm_s9', 'k_s9', 'v_s9',
+      'm_a10', 'k_a10', 'v_a10', 'm_s10', 'k_s10', 'v_s10'
+    ];
+    const QUESTIONS = INTERLEAVED_ORDER.map(id => QUESTION_MAP[id]);
+
+    // ---------------- 四、状态与存储 ----------------
+    const STORAGE_KEY = 'phil_compass_32_v1';
+    const D_MAX = Math.sqrt(200 * 200 * 3); // ≈ 346.41
+
+    const state = {
+      mode: 'full',
+      currentIndex: 0,
+      answers: {},
+      view: 'intro',
+      previousView: 'intro',
+      radarMode: 'hex',
+      scatterPlane: 'meta-epist',
+      preFilter: 'all',
+      lastResult: null
+    };
+
+    function getActiveQuestions() {
+      return state.mode === 'quick' ? QUESTIONS.filter(q => q.core) : QUESTIONS;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          mode: state.mode,
+          currentIndex: state.currentIndex,
+          answers: state.answers
+        }));
+      } catch (e) {}
+    }
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.answers && Object.keys(parsed.answers).length > 0) return parsed;
+      } catch (e) {}
+      return null;
+    }
+
+    function clearSavedState() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-3');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100', 'translate-y-0');
+        el.classList.add('opacity-0', 'translate-y-3');
+      }, 2400);
+    }
+
+    // ---------------- 五、主题与视图 ----------------
+    function initTheme() {
+      try {
+        const saved = localStorage.getItem('phil_compass_theme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(saved ? saved === 'dark' : prefersDark);
+      } catch (e) {
+        applyTheme(false);
+      }
+    }
+
+    function applyTheme(isDark) {
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('sunIcon').classList.toggle('hidden', !isDark);
+      document.getElementById('moonIcon').classList.toggle('hidden', isDark);
+      try { localStorage.setItem('phil_compass_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      if (state.view === 'result' && state.lastResult) {
+        renderRadarChart(state.lastResult);
+        renderScatterPlot(state.lastResult);
+      }
+    }
+
+    function switchView(target) {
+      if (['intro', 'quiz', 'preSubmit', 'result'].includes(state.view) && target !== state.view) {
+        state.previousView = state.view;
+      }
+      state.view = target;
+      ['intro', 'quiz', 'preSubmit', 'result', 'encyclopedia', 'methodology'].forEach(v => {
+        document.getElementById(`${v}View`).classList.toggle('hidden', v !== target);
+      });
+      const showChrome = target === 'quiz' || target === 'preSubmit';
+      document.getElementById('topProgressWrap').classList.toggle('hidden', !showChrome);
+      document.getElementById('headerProgressChip').classList.toggle('hidden', !showChrome);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const formatSigned = v => { const r = Math.round(v * 10) / 10; return r > 0 ? `+${r}` : `${r}`; };
+    const formatVec = vec => `[${vec.map(n => (n > 0 ? `+${Math.round(n)}` : `${Math.round(n)}`)).join(', ')}]`;
+
+    // ---------------- 六、首页与开始 ----------------
+    function refreshIntroBanner() {
+      const saved = loadSavedState();
+      const banner = document.getElementById('resumeBanner');
+      if (saved) {
+        document.getElementById('resumeModeLabel').textContent = saved.mode === 'quick' ? '极速版（30题）' : '完整版（60题）';
+        document.getElementById('resumeCount').textContent = Object.keys(saved.answers).length;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function startTest(mode, keepSaved = false) {
+      state.mode = mode;
+      if (!keepSaved) {
+        state.answers = {};
+        state.currentIndex = 0;
+        saveState();
+      }
+      document.getElementById('quizInlineAlert').classList.add('hidden');
+      switchView('quiz');
+      renderQuestion();
+    }
+
+    // ---------------- 七、答题渲染 ----------------
+    function updateProgressUI() {
+      const qs = getActiveQuestions();
+      const done = qs.filter(q => state.answers[q.id] !== undefined).length;
+      const pct = Math.round((done / qs.length) * 100);
+      document.getElementById('answeredCount').textContent = done;
+      document.getElementById('totalCount').textContent = qs.length;
+      document.getElementById('headerProgressChip').textContent = `${done}/${qs.length}`;
+      document.getElementById('topProgressBar').style.width = `${pct}%`;
+    }
+
+    function renderQuestionDots() {
+      const qs = getActiveQuestions();
+      const bar = document.getElementById('questionDotsBar');
+      bar.innerHTML = qs.map((q, idx) => {
+        const val = state.answers[q.id];
+        const isCurrent = idx === state.currentIndex;
+        const isCondE = val === 'E';
+        let cls = 'shrink-0 w-8 h-8 rounded-xl text-xs font-medium tabular-nums flex items-center justify-center border transition-all ';
+        if (isCurrent) cls += 'bg-stone-900 dark:bg-amber-500 text-white border-stone-900 dark:border-amber-500 shadow-sm scale-105';
+        else if (isCondE) cls += 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700 border-dashed';
+        else if (val !== undefined) cls += 'bg-stone-200/80 dark:bg-stone-700 text-stone-800 dark:text-stone-100 border-stone-300 dark:border-stone-600';
+        else cls += 'bg-white dark:bg-stone-900 text-stone-400 border-stone-200 dark:border-stone-800 hover:border-stone-400';
+        return `<button type="button" data-idx="${idx}" class="${cls}" title="第 ${idx + 1} 题">${idx + 1}</button>`;
+      }).join('');
+
+      bar.querySelectorAll('button').forEach(b => {
+        b.addEventListener('click', () => {
+          state.currentIndex = Number(b.dataset.idx);
+          document.getElementById('quizInlineAlert').classList.add('hidden');
+          renderQuestion();
+        });
+      });
+
+      const activeDot = bar.querySelector(`[data-idx="${state.currentIndex}"]`);
+      if (activeDot && activeDot.scrollIntoView) {
+        activeDot.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+    }
+
+    function renderQuestion() {
+      const qs = getActiveQuestions();
+      const q = qs[state.currentIndex];
+      if (!q) return;
+
+      const card = document.getElementById('questionCard');
+      card.classList.remove('animate-in');
+      void card.offsetWidth;
+      card.classList.add('animate-in');
+
+      const meta = AXES_META[q.axis];
+      const badge = document.getElementById('qAxisBadge');
+      badge.textContent = meta.name;
+      badge.className = `px-2.5 py-1 rounded-lg font-semibold border text-xs ${meta.badgeClass}`;
+
+      document.getElementById('qTypeBadge').textContent = q.type === 'attitude' ? '态度题' : '情景题';
+      document.getElementById('qPolarityBadge').textContent = q.type === 'attitude'
+        ? (q.polarity === 1 ? '正向计分' : '反向计分')
+        : 'E 为视情况而定';
+      document.getElementById('qNumberText').textContent = `QUESTION ${String(state.currentIndex + 1).padStart(2, '0')} / ${String(qs.length).padStart(2, '0')}`;
+
+      const ctxEl = document.getElementById('qScenarioContext');
+      if (q.context) { ctxEl.textContent = q.context; ctxEl.classList.remove('hidden'); }
+      else ctxEl.classList.add('hidden');
+
+      document.getElementById('qTitleText').textContent = q.text;
+
+      const container = document.getElementById('optionsContainer');
+      const currentVal = state.answers[q.id];
+
+      if (q.type === 'attitude') {
+        container.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 pt-2">
+            ${LIKERT_SCALE.map((opt, i) => {
+              const sel = currentVal === opt.value;
+              const style = sel
+                ? 'bg-stone-900 dark:bg-amber-600 text-white border-stone-900 dark:border-amber-500 shadow-md ring-2 ring-amber-500/25'
+                : 'bg-stone-50 dark:bg-stone-800/60 text-stone-700 dark:text-stone-200 border-stone-200 dark:border-stone-700 hover:border-stone-400';
+              return `
+                <button type="button" data-val="${opt.value}" class="w-full px-4 py-3.5 sm:py-5 rounded-2xl border flex sm:flex-col items-center justify-between sm:justify-center gap-2 transition-all active:scale-[0.98] ${style}">
+                  <span class="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center ${sel ? 'bg-white/20 text-white' : 'bg-stone-200/80 dark:bg-stone-700 text-stone-500 dark:text-stone-400'}">${i + 1}</span>
+                  <span class="text-sm font-medium">${opt.label}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+          <div class="flex justify-between text-[11px] text-stone-400 px-1 pt-1">
+            <span>← 同意这句话</span>
+            <span>反对这句话 →</span>
+          </div>
+        `;
+        container.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => selectAnswer(q, Number(btn.dataset.val)));
+        });
+      } else {
+        container.innerHTML = `
+          <div class="grid grid-cols-1 gap-2.5 pt-1">
+            ${q.options.map(opt => {
+              const sel = currentVal === opt.key;
+              const isE = opt.key === 'E';
+              let style = '';
+              if (sel && isE) style = 'bg-amber-50 dark:bg-amber-950/40 border-amber-500 text-amber-950 dark:text-amber-100 ring-2 ring-amber-500/20 border-dashed';
+              else if (sel) style = 'bg-amber-50/70 dark:bg-amber-950/35 border-amber-600 dark:border-amber-400 text-stone-900 dark:text-stone-50 ring-2 ring-amber-500/20';
+              else if (isE) style = 'bg-stone-50/70 dark:bg-stone-800/30 border-stone-300 dark:border-stone-700 border-dashed text-stone-600 dark:text-stone-300 hover:border-amber-400';
+              else style = 'bg-stone-50 dark:bg-stone-800/50 border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:border-stone-400';
+              return `
+                <button type="button" data-key="${opt.key}" class="w-full text-left p-4 rounded-2xl border flex items-start gap-3 transition-all active:scale-[0.99] ${style}">
+                  <span class="shrink-0 w-7 h-7 rounded-xl text-xs font-bold flex items-center justify-center mt-0.5 ${sel ? 'bg-amber-600 text-white' : 'bg-stone-200/80 dark:bg-stone-700 text-stone-600 dark:text-stone-300'}">${opt.key}</span>
+                  <div class="space-y-0.5">
+                    <div class="text-sm leading-relaxed ${isE ? 'font-medium' : ''}">${opt.text}</div>
+                    ${isE ? '<div class="text-[11px] text-amber-700/80 dark:text-amber-300/80">不算偏向哪边，只降低这一维度的确定性。</div>' : ''}
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+        container.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => selectAnswer(q, btn.dataset.key));
+        });
+      }
+
+      document.getElementById('prevBtn').disabled = state.currentIndex === 0;
+      document.getElementById('nextBtnText').textContent = state.currentIndex === qs.length - 1 ? '检查交卷' : '下一题';
+      renderQuestionDots();
+      updateProgressUI();
+    }
+
+    let autoAdvanceTimer = null;
+    function selectAnswer(q, val) {
+      state.answers[q.id] = val;
+      saveState();
+      document.getElementById('quizInlineAlert').classList.add('hidden');
+      renderQuestion();
+
+      const qs = getActiveQuestions();
+      if (state.currentIndex < qs.length - 1) {
+        clearTimeout(autoAdvanceTimer);
+        autoAdvanceTimer = setTimeout(() => {
+          if (state.view === 'quiz' && state.currentIndex < qs.length - 1) {
+            state.currentIndex += 1;
+            renderQuestion();
+          }
+        }, 230);
+      }
+    }
+
+    function nextOrReview() {
+      clearTimeout(autoAdvanceTimer);
+      const qs = getActiveQuestions();
+      if (state.currentIndex < qs.length - 1) {
+        state.currentIndex += 1;
+        renderQuestion();
+      } else {
+        openPreSubmitView();
+      }
+    }
+
+    // ---------------- 八、交卷前检查 ----------------
+    function openPreSubmitView() {
+      state.preFilter = 'all';
+      renderPreSubmitContent();
+      switchView('preSubmit');
+    }
+
+    function formatUserAnswer(q, val) {
+      if (val === undefined) return { label: '没答', cls: 'text-rose-600 dark:text-rose-400 font-semibold' };
+      if (q.type === 'attitude') {
+        const opt = LIKERT_SCALE.find(o => o.value === val);
+        return { label: opt ? opt.label : String(val), cls: 'text-stone-800 dark:text-stone-100 font-medium' };
+      }
+      if (val === 'E') return { label: 'E · 视情况而定', cls: 'text-amber-700 dark:text-amber-300 font-medium' };
+      const opt = q.options.find(o => o.key === val);
+      return { label: `${val} · ${opt ? opt.text.slice(0, 20) + (opt.text.length > 20 ? '…' : '') : ''}`, cls: 'text-amber-700 dark:text-amber-300 font-medium' };
+    }
+
+    function renderPreSubmitContent() {
+      const qs = getActiveQuestions();
+      const unanswered = qs.filter(q => state.answers[q.id] === undefined).length;
+      const condE = qs.filter(q => state.answers[q.id] === 'E').length;
+      const answered = qs.length - unanswered;
+
+      document.getElementById('preReviewStats').innerHTML = `
+        <span class="px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200 tabular-nums">已答 ${answered}/${qs.length}</span>
+        <span class="px-2.5 py-1 rounded-lg ${unanswered > 0 ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300' : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300'} tabular-nums">没答 ${unanswered}</span>
+        <span class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 tabular-nums">选 E ${condE}</span>
+      `;
+
+      const filters = [
+        { k: 'all', label: `全部 (${qs.length})` },
+        { k: 'unanswered', label: `没答 (${unanswered})` },
+        { k: 'conditional', label: `选 E (${condE})` },
+        { k: 'meta', label: '世界观' },
+        { k: 'epist', label: '方法论' },
+        { k: 'ethic', label: '人生观' }
+      ];
+
+      const bar = document.getElementById('preReviewFilters');
+      bar.innerHTML = filters.map(f => {
+        const active = state.preFilter === f.k;
+        return `<button type="button" data-f="${f.k}" class="px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors ${active ? 'bg-stone-900 dark:bg-amber-600 text-white border-transparent' : 'bg-stone-50 dark:bg-stone-800/70 text-stone-600 dark:text-stone-300 border-stone-200 dark:border-stone-700'}">${f.label}</button>`;
+      }).join('');
+      bar.querySelectorAll('button').forEach(b => {
+        b.addEventListener('click', () => { state.preFilter = b.dataset.f; renderPreSubmitContent(); });
+      });
+
+      const filtered = qs.map((q, idx) => ({ q, idx })).filter(({ q }) => {
+        const val = state.answers[q.id];
+        if (state.preFilter === 'unanswered') return val === undefined;
+        if (state.preFilter === 'conditional') return val === 'E';
+        if (['meta', 'epist', 'ethic'].includes(state.preFilter)) return q.axis === state.preFilter;
+        return true;
+      });
+
+      const listEl = document.getElementById('preReviewList');
+      listEl.innerHTML = filtered.length === 0
+        ? '<div class="col-span-full py-10 text-center text-sm text-stone-400">这里没有题目。</div>'
+        : filtered.map(({ q, idx }) => {
+            const val = state.answers[q.id];
+            const fmt = formatUserAnswer(q, val);
+            return `
+              <button type="button" data-jump="${idx}" class="text-left p-3.5 rounded-2xl border transition-all hover:shadow-sm ${val === undefined ? 'bg-rose-50/40 dark:bg-rose-950/20 border-rose-200 dark:border-rose-800/60' : 'bg-stone-50/70 dark:bg-stone-900/50 border-stone-200 dark:border-stone-800 hover:border-stone-400'}">
+                <div class="flex items-center justify-between gap-2 text-[11px] mb-1">
+                  <span class="font-semibold tabular-nums text-stone-500">Q${idx + 1} · ${AXES_META[q.axis].name}</span>
+                  <span class="text-amber-600 dark:text-amber-400">去改 →</span>
+                </div>
+                <div class="text-xs text-stone-700 dark:text-stone-300 line-clamp-2 mb-1.5">${q.text}</div>
+                <div class="text-xs ${fmt.cls}">${fmt.label}</div>
+              </button>
+            `;
+          }).join('');
+
+      listEl.querySelectorAll('button[data-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.currentIndex = Number(btn.dataset.jump);
+          switchView('quiz');
+          renderQuestion();
+        });
+      });
+
+      document.getElementById('preReviewWarning').classList.add('hidden');
+      updateProgressUI();
+    }
+
+    function attemptFinalSubmit() {
+      const qs = getActiveQuestions();
+      const firstEmpty = qs.findIndex(q => state.answers[q.id] === undefined);
+      if (firstEmpty !== -1) {
+        const missing = qs.filter(q => state.answers[q.id] === undefined).length;
+        state.preFilter = 'unanswered';
+        renderPreSubmitContent();
+        const warn = document.getElementById('preReviewWarning');
+        warn.textContent = `还剩 ${missing} 题没答（最早是第 ${firstEmpty + 1} 题），补完再看结果。`;
+        warn.classList.remove('hidden');
+        return;
+      }
+      const result = computeResult();
+      state.lastResult = result;
+      renderResultPage(result);
+      switchView('result');
+      requestAnimationFrame(() => {
+        renderRadarChart(result);
+        renderScatterPlot(result);
+      });
+    }
+
+    // ---------------- 九、计分引擎（三维欧氏距离） ----------------
+    function computeResult() {
+      const qs = getActiveQuestions();
+      const axisStats = {
+        meta:  { sum: 0, maxActive: 0, maxTotal: 0, eCount: 0 },
+        epist: { sum: 0, maxActive: 0, maxTotal: 0, eCount: 0 },
+        ethic: { sum: 0, maxActive: 0, maxTotal: 0, eCount: 0 }
+      };
+
+      qs.forEach(q => {
+        const st = axisStats[q.axis];
+        const ans = state.answers[q.id];
+        st.maxTotal += 2;
+        if (q.type === 'attitude') {
+          const raw = typeof ans === 'number' ? ans : 0;
+          st.sum += raw * q.polarity;
+          st.maxActive += 2;
+        } else {
+          if (ans === 'E') {
+            st.eCount += 1;
+          } else {
+            const opt = q.options.find(o => o.key === ans);
+            if (opt && typeof opt.score === 'number') {
+              st.sum += opt.score;
+              st.maxActive += 2;
+            }
+          }
+        }
+      });
+
+      const scores = {};
+      const certainties = {};
+      ['meta', 'epist', 'ethic'].forEach(ax => {
+        const st = axisStats[ax];
+        scores[ax] = st.maxActive > 0 ? clamp(Math.round(((st.sum / st.maxActive) * 100) * 10) / 10, -100, 100) : 0;
+        certainties[ax] = st.maxTotal > 0 ? Math.round((st.maxActive / st.maxTotal) * 100) : 0;
+      });
+
+      const overallCertainty = Math.round((certainties.meta + certainties.epist + certainties.ethic) / 3);
+      const totalE = axisStats.meta.eCount + axisStats.epist.eCount + axisStats.ethic.eCount;
+      const userVec = [scores.meta, scores.epist, scores.ethic];
+
+      const ranked = IDEOLOGIES.map(item => {
+        const dist = Math.hypot(userVec[0] - item.vector[0], userVec[1] - item.vector[1], userVec[2] - item.vector[2]);
+        const similarity = clamp((1 - dist / D_MAX) * 100, 0, 100);
+        return {
+          ...item,
+          dist: Math.round(dist * 10) / 10,
+          similarity: Math.round(similarity * 10) / 10
+        };
+      }).sort((a, b) => a.dist - b.dist || a.id.localeCompare(b.id));
+
+      return {
+        mode: state.mode,
+        totalQuestions: qs.length,
+        userVec,
+        scores,
+        certainties,
+        overallCertainty,
+        axisStats,
+        totalE,
+        ranked,
+        top3: ranked.slice(0, 3),
+        bottom3: ranked.slice(-3).reverse()
+      };
+    }
+
+    function getAxisNarrative(axis, score, cert) {
+      let txt = '';
+      if (axis === 'meta') {
+        if (score >= 60) txt = '明显偏精神理念。你相信眼前的物质只是表层，背后还有意识、永恒道理或灵性。';
+        else if (score >= 25) txt = '温和偏精神。你不否认现实规律，但觉得科学测不全一切。';
+        else if (score > -25) txt = '处在中间。你既认物理世界，也愿意给精神世界留个位置。';
+        else if (score > -60) txt = '温和偏物质。遇到问题，你先看现实条件和自然规律，少谈玄话。';
+        else txt = '明显偏物质自然。意识是大脑的产物，星辰和万物都按物理法则走。';
+      } else if (axis === 'epist') {
+        if (score >= 60) txt = '明显偏理性逻辑。你遇事先摆证据、拆推演，很不喜欢含糊煽情。';
+        else if (score >= 25) txt = '温和偏理性。讲道理是主线，同时也能接住一点生活经验。';
+        else if (score > -25) txt = '处在中间。该算账时算账，该信直觉时也能松口。';
+        else if (score > -60) txt = '温和偏直觉怀疑。你不太吃绝对真理那一套，相信体会和留白。';
+        else txt = '明显偏直觉怀疑。你对大口号和死标准很警惕，更信亲身感受和问号。';
+      } else {
+        if (score >= 60) txt = '明显偏责任法则。规矩、承诺和共同幸福，放在个人痛快前面。';
+        else if (score >= 25) txt = '温和偏责任。你重担当、讲底线，但也懂得照顾一点人情。';
+        else if (score > -25) txt = '处在中间。你既想护住自己的舒坦，也愿意扛下分内的事。';
+        else if (score > -60) txt = '温和偏个人当下。你不爱被高帽绑架，先把自己这日子过明白。';
+        else txt = '明显偏个人当下。人生只有一趟，少演戏，活得真实痛快最要紧。';
+      }
+      if (cert < 60) txt += `（这一项你选了不少 E，确定性只有 ${cert}%，结果仅作参考。）`;
+      return txt;
+    }
+
+    function buildSummaryParagraphs(r) {
+      const { meta, epist, ethic } = r.scores;
+      const top = r.top3[0];
+      const second = r.top3[1];
+      const gap = Math.round((top.similarity - second.similarity) * 10) / 10;
+
+      const p1 = `你的三维坐标是 ${formatVec(r.userVec)}。离你最近的是「${top.name}」（相似度 ${top.similarity}%），排第二的是「${second.name}」（${second.similarity}%）。${gap <= 3 ? '前两名差不到 3 个点，你属于明显的混合型。' : `两者拉开了 ${gap}% 的差距，特征挺清楚。`}`;
+
+      let mix = '';
+      if (meta <= -20 && epist >= 20) mix = '你扎根现实世界，遇事又讲逻辑证据。这是很踏实的实证底色。';
+      else if (meta <= -20 && epist <= -20) mix = '你看穿了彼岸幻想，又不爱被死板大道理捆住。活得很清醒。';
+      else if (meta >= 20 && epist >= 20) mix = '你相信精神与秩序，同时愿意用严密理性去把它们想透。';
+      else if (meta >= 20 && epist <= -20) mix = '你对精神世界敞开，又相信直觉和体悟比书本推演更诚实。';
+      else mix = '你在世界观和方法论之间留了弹性，不爱走极端。';
+
+      const life = ethic <= -25
+        ? '过日子上，你更看重个人自由和当下感受。'
+        : ethic >= 25
+        ? '过日子上，你更看重底线、责任和大家的福祉。'
+        : '过日子上，你在“自己舒服”和“扛起责任”之间找平衡。';
+
+      const noteE = r.totalE > 0
+        ? `你一共选了 ${r.totalE} 次「视情况而定」，整体确定性是 ${r.overallCertainty}%。说明你看问题很爱留条件。`
+        : '你所有情景题都给出了明确选择，确定性 100%。';
+
+      return [p1, mix + ' ' + life, noteE];
+    }
+
+    // ---------------- 十、渲染结果页 ----------------
+    function renderResultPage(r) {
+      const top = r.top3[0];
+      const ties = r.ranked.filter(i => top.similarity - i.similarity <= 3.0);
+
+      document.getElementById('resModeBadge').textContent = r.mode === 'full' ? `完整版 · ${r.totalQuestions} 题` : `极速版 · ${r.totalQuestions} 题`;
+      const certBadge = document.getElementById('resCertaintyBadge');
+      certBadge.textContent = `确定性 ${r.overallCertainty}%`;
+      certBadge.className = `px-2.5 py-1 rounded-full tabular-nums border ${r.overallCertainty >= 75 ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200/60 dark:border-emerald-800/60' : 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200/60 dark:border-amber-800/60'}`;
+
+      document.getElementById('resPrimaryName').textContent = top.name;
+      document.getElementById('resPrimaryEn').textContent = top.en;
+      document.getElementById('resPrimaryScore').textContent = `${top.similarity.toFixed(1)}%`;
+      document.getElementById('resPrimaryDist').textContent = top.dist.toFixed(1);
+      document.getElementById('resPrimaryCore').textContent = top.core;
+      document.getElementById('resPrimaryTier').textContent = `类别：${top.tier}`;
+      document.getElementById('resPrimaryOrigin').textContent = `代表：${top.origin}`;
+      document.getElementById('resPrimaryMetaText').textContent = top.metaPos;
+      document.getElementById('resPrimaryEpistText').textContent = top.epistPos;
+      document.getElementById('resPrimaryEthicText').textContent = top.ethicPos;
+
+      document.getElementById('resVecMeta').textContent = `${formatSigned(r.scores.meta)} / ${formatSigned(top.vector[0])}`;
+      document.getElementById('resVecEpist').textContent = `${formatSigned(r.scores.epist)} / ${formatSigned(top.vector[1])}`;
+      document.getElementById('resVecEthic').textContent = `${formatSigned(r.scores.ethic)} / ${formatSigned(top.vector[2])}`;
+
+      const tieBanner = document.getElementById('resTieBanner');
+      if (ties.length >= 2) {
+        tieBanner.textContent = `提示：${ties.map(i => `「${i.name}」(${i.similarity.toFixed(1)}%)`).join('、')} 离你都差不多近（差 ≤ 3%）。可以一起看。`;
+        tieBanner.classList.remove('hidden');
+      } else {
+        tieBanner.classList.add('hidden');
+      }
+
+      document.getElementById('resECountNote').textContent = `选 E 共 ${r.totalE} 次`;
+
+      // 三轴进度条
+      document.getElementById('axisDetailsContainer').innerHTML = ['meta', 'epist', 'ethic'].map(k => {
+        const meta = AXES_META[k];
+        const s = r.scores[k];
+        const c = r.certainties[k];
+        const st = r.axisStats[k];
+        const pct = clamp(((s + 100) / 200) * 100, 0, 100);
+        const barColor = k === 'meta' ? 'bg-meta-500' : k === 'epist' ? 'bg-epist-500' : 'bg-ethic-500';
+        const textColor = k === 'meta' ? 'text-meta-600 dark:text-meta-400' : k === 'epist' ? 'text-epist-600 dark:text-epist-400' : 'text-ethic-600 dark:text-ethic-400';
+
+        return `
+          <div class="rounded-2xl bg-stone-50/80 dark:bg-stone-900/50 border border-stone-200 dark:border-stone-800 p-4 sm:p-5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-serif font-bold text-base">${meta.name}</span>
+                <span class="text-xs text-stone-400">${meta.en}</span>
+              </div>
+              <div class="flex items-center gap-2 text-xs tabular-nums">
+                <span class="font-mono text-base font-bold ${textColor}">${formatSigned(s)}</span>
+                <span class="px-2 py-0.5 rounded-md bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-500 dark:text-stone-400">确定性 ${c}% (E×${st.eCount})</span>
+              </div>
+            </div>
+            <div class="relative h-3 rounded-full bg-stone-200 dark:bg-stone-800 overflow-hidden">
+              <div class="absolute left-1/2 top-0 bottom-0 w-px bg-stone-400/70 z-10"></div>
+              <div class="absolute top-0 bottom-0 ${barColor} opacity-85 transition-all duration-700" style="left: ${Math.min(50, pct)}%; width: ${Math.abs(pct - 50)}%;"></div>
+              <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-stone-900 dark:bg-white border-2 border-white dark:border-stone-900 shadow z-20 transition-all duration-700" style="left: ${pct}%;"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-stone-500 dark:text-stone-400">
+              <span>-100 ${meta.negLabel}</span>
+              <span>${meta.posLabel} +100</span>
+            </div>
+            <p class="text-xs sm:text-[13px] text-stone-600 dark:text-stone-300 leading-relaxed pt-1">${getAxisNarrative(k, s, c)}</p>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('top3Container').innerHTML = r.top3.map((item, i) => `
+        <div class="rounded-2xl p-4 bg-stone-50 dark:bg-stone-900/50 border border-stone-200 dark:border-stone-800 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-semibold text-sm flex items-center gap-2">
+              <span class="w-5 h-5 rounded-md bg-amber-600 text-white text-[11px] flex items-center justify-center tabular-nums">${i + 1}</span>
+              <span>${item.name}</span>
+              <span class="text-[11px] font-normal text-stone-400 hidden sm:inline">${item.en}</span>
+            </div>
+            <span class="font-mono text-sm font-bold text-amber-600 dark:text-amber-400 tabular-nums">${item.similarity.toFixed(1)}%</span>
+          </div>
+          <div class="text-[11px] text-stone-500 dark:text-stone-400 tabular-nums">向量 ${formatVec(item.vector)} · d=${item.dist.toFixed(1)} · ${item.origin}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('bottom3Container').innerHTML = r.bottom3.map((item, i) => `
+        <div class="rounded-2xl p-4 bg-stone-50 dark:bg-stone-900/50 border border-stone-200 dark:border-stone-800 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-semibold text-sm flex items-center gap-2">
+              <span class="w-5 h-5 rounded-md bg-stone-300 dark:bg-stone-700 text-stone-700 dark:text-stone-200 text-[11px] flex items-center justify-center tabular-nums">${32 - i}</span>
+              <span>${item.name}</span>
+              <span class="text-[11px] font-normal text-stone-400 hidden sm:inline">${item.en}</span>
+            </div>
+            <span class="font-mono text-sm font-bold text-stone-500 dark:text-stone-400 tabular-nums">${item.similarity.toFixed(1)}%</span>
+          </div>
+          <div class="text-[11px] text-stone-500 dark:text-stone-400 tabular-nums">向量 ${formatVec(item.vector)} · d=${item.dist.toFixed(1)} · ${item.origin}</div>
+        </div>
+      `).join('');
+
+      const neighbors = r.ranked.slice(1, 3);
+      document.getElementById('distinctionContainer').innerHTML = `
+        <div class="rounded-2xl p-4 bg-amber-50/60 dark:bg-amber-950/25 border border-amber-100 dark:border-amber-900/40 text-xs sm:text-sm text-stone-700 dark:text-stone-200 leading-relaxed">
+          <strong class="text-amber-700 dark:text-amber-300">「${top.name}」的边界：</strong>${top.diff}
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          ${neighbors.map(n => {
+            const delta = [n.vector[0] - top.vector[0], n.vector[1] - top.vector[1], n.vector[2] - top.vector[2]];
+            return `
+              <div class="rounded-2xl p-4 bg-stone-50 dark:bg-stone-900/50 border border-stone-200 dark:border-stone-800 space-y-2">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <strong class="text-sm text-stone-900 dark:text-stone-100">${top.name} vs ${n.name}</strong>
+                  <span class="font-mono text-[11px] text-stone-500 tabular-nums">Δ ${formatVec(delta)}</span>
+                </div>
+                <p class="text-xs text-stone-600 dark:text-stone-300 leading-relaxed">${n.diff}</p>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      document.getElementById('profileSummaryContainer').innerHTML = buildSummaryParagraphs(r).map(p => `<p>${p}</p>`).join('');
+      document.getElementById('upgradeToFullBtn').classList.toggle('hidden', r.mode === 'full');
+      document.getElementById('rankingSearchInput').value = '';
+      renderRanking32(r.ranked, '');
+    }
+
+    function renderRanking32(ranked, query) {
+      const q = (query || '').trim().toLowerCase();
+      const filtered = ranked.map((item, idx) => ({ item, rank: idx + 1 }))
+        .filter(({ item }) => !q || item.name.toLowerCase().includes(q) || item.en.toLowerCase().includes(q) || item.origin.toLowerCase().includes(q));
+
+      const wrap = document.getElementById('ranking32Container');
+      if (filtered.length === 0) {
+        wrap.innerHTML = '<div class="py-8 text-center text-sm text-stone-400">没找到。</div>';
+        return;
+      }
+
+      wrap.innerHTML = filtered.map(({ item, rank }) => `
+        <div class="rounded-2xl border border-stone-200 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-900/35 overflow-hidden">
+          <button type="button" data-acc="${item.id}" class="w-full px-4 py-3 flex items-center gap-3 text-left hover:bg-stone-100/70 dark:hover:bg-stone-800/50 transition-colors">
+            <span class="w-6 text-xs font-bold tabular-nums ${rank <= 3 ? 'text-amber-600 dark:text-amber-400' : 'text-stone-400'}">${String(rank).padStart(2, '0')}</span>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-xs sm:text-sm font-semibold truncate">${item.name} <span class="text-[11px] font-normal text-stone-400 hidden sm:inline">${item.en}</span></span>
+                <span class="text-xs font-mono font-bold tabular-nums shrink-0">${item.similarity.toFixed(1)}% <span class="text-[10px] font-normal text-stone-400 hidden sm:inline">d=${item.dist.toFixed(1)}</span></span>
+              </div>
+              <div class="h-1.5 rounded-full bg-stone-200 dark:bg-stone-800 overflow-hidden">
+                <div class="h-full rounded-full ${rank === 1 ? 'bg-amber-600' : rank <= 3 ? 'bg-amber-400' : 'bg-stone-400 dark:bg-stone-600'} transition-all" style="width: ${item.similarity}%;"></div>
+              </div>
+            </div>
+            <svg class="w-4 h-4 text-stone-400 shrink-0 transition-transform acc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div id="rank-body-${item.id}" class="hidden px-4 pb-4 pt-2 border-t border-stone-200/70 dark:border-stone-800 text-xs text-stone-600 dark:text-stone-300 space-y-2 leading-relaxed">
+            <div class="flex flex-wrap gap-2 text-[11px]">
+              <span class="px-2 py-0.5 rounded bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 font-mono">向量 ${formatVec(item.vector)}</span>
+              <span class="px-2 py-0.5 rounded bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700">${item.tier}</span>
+              <span class="px-2 py-0.5 rounded bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700">代表：${item.origin}</span>
+            </div>
+            <p>${item.core}</p>
+            <p><strong>世界：</strong>${item.metaPos} ｜ <strong>方法：</strong>${item.epistPos} ｜ <strong>人生：</strong>${item.ethicPos}</p>
+            <p class="text-amber-700 dark:text-amber-300"><strong>区别：</strong>${item.diff}</p>
+          </div>
+        </div>
+      `).join('');
+
+      wrap.querySelectorAll('button[data-acc]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const body = document.getElementById(`rank-body-${btn.dataset.acc}`);
+          const arrow = btn.querySelector('.acc-arrow');
+          const open = body.classList.contains('hidden');
+          body.classList.toggle('hidden', !open);
+          arrow.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+        });
+      });
+    }
+
+    // ---------------- 十一、D3 雷达图与二维散点图 ----------------
+    function renderRadarChart(r) {
+      const container = document.getElementById('radarChartContainer');
+      container.innerHTML = '';
+      if (typeof d3 === 'undefined') {
+        container.innerHTML = '<div class="text-xs text-stone-400">图表没加载出来，直接看上面三条得分就行。</div>';
+        return;
+      }
+
+      try {
+        const isDark = document.documentElement.classList.contains('dark');
+        const size = Math.max(250, Math.min(container.clientWidth || 320, 340));
+        const margin = 48;
+        const radius = (size - margin * 2) / 2;
+        const top = r.top3[0];
+
+        const userPoints = state.radarMode === 'hex'
+          ? [
+              { label: '精神理念', val: clamp((r.scores.meta + 100) / 2, 0, 100) },
+              { label: '理性逻辑', val: clamp((r.scores.epist + 100) / 2, 0, 100) },
+              { label: '责任法则', val: clamp((r.scores.ethic + 100) / 2, 0, 100) },
+              { label: '物质自然', val: clamp((-r.scores.meta + 100) / 2, 0, 100) },
+              { label: '直觉怀疑', val: clamp((-r.scores.epist + 100) / 2, 0, 100) },
+              { label: '个人当下', val: clamp((-r.scores.ethic + 100) / 2, 0, 100) }
+            ]
+          : [
+              { label: '世界(精神)', val: clamp((r.scores.meta + 100) / 2, 0, 100) },
+              { label: '方法(理性)', val: clamp((r.scores.epist + 100) / 2, 0, 100) },
+              { label: '人生(责任)', val: clamp((r.scores.ethic + 100) / 2, 0, 100) }
+            ];
+
+        const topPoints = state.radarMode === 'hex'
+          ? [
+              { val: clamp((top.vector[0] + 100) / 2, 0, 100) },
+              { val: clamp((top.vector[1] + 100) / 2, 0, 100) },
+              { val: clamp((top.vector[2] + 100) / 2, 0, 100) },
+              { val: clamp((-top.vector[0] + 100) / 2, 0, 100) },
+              { val: clamp((-top.vector[1] + 100) / 2, 0, 100) },
+              { val: clamp((-top.vector[2] + 100) / 2, 0, 100) }
+            ]
+          : [
+              { val: clamp((top.vector[0] + 100) / 2, 0, 100) },
+              { val: clamp((top.vector[1] + 100) / 2, 0, 100) },
+              { val: clamp((top.vector[2] + 100) / 2, 0, 100) }
+            ];
+
+        const svg = d3.select(container).append('svg')
+          .attr('viewBox', `0 0 ${size} ${size}`)
+          .attr('class', 'w-full max-w-[340px] h-auto overflow-visible');
+
+        const g = svg.append('g').attr('transform', `translate(${size / 2},${size / 2})`);
+        const n = userPoints.length;
+        const angleSlice = (Math.PI * 2) / n;
+        const rScale = d3.scaleLinear().domain([0, 100]).range([0, radius]);
+        const gridColor = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(28,25,23,0.12)';
+
+        [25, 50, 75, 100].forEach(lvl => {
+          const pts = userPoints.map((_, i) => {
+            const a = i * angleSlice - Math.PI / 2;
+            return `${rScale(lvl) * Math.cos(a)},${rScale(lvl) * Math.sin(a)}`;
+          }).join(' ');
+          g.append('polygon').attr('points', pts)
+            .attr('fill', lvl === 50 ? (isDark ? 'rgba(255,255,255,0.02)' : 'rgba(28,25,23,0.02)') : 'none')
+            .attr('stroke', gridColor)
+            .attr('stroke-dasharray', lvl === 50 ? '3,3' : 'none');
+        });
+
+        userPoints.forEach((d, i) => {
+          const a = i * angleSlice - Math.PI / 2;
+          g.append('line').attr('x1', 0).attr('y1', 0)
+            .attr('x2', rScale(100) * Math.cos(a)).attr('y2', rScale(100) * Math.sin(a))
+            .attr('stroke', gridColor);
+
+          const lx = rScale(124) * Math.cos(a);
+          const ly = rScale(124) * Math.sin(a);
+          g.append('text').attr('x', lx).attr('y', ly).attr('dy', '0.35em')
+            .attr('text-anchor', Math.abs(Math.cos(a)) < 0.2 ? 'middle' : Math.cos(a) > 0 ? 'start' : 'end')
+            .attr('fill', isDark ? '#D6D3D1' : '#44403C')
+            .style('font-size', '10.5px').style('font-weight', '600')
+            .text(d.label);
+        });
+
+        const line = d3.lineRadial()
+          .radius(d => rScale(d.val))
+          .angle((_, i) => i * angleSlice)
+          .curve(d3.curveLinearClosed);
+
+        g.append('path').datum(topPoints).attr('d', line)
+          .attr('fill', 'none').attr('stroke', '#3B82F6')
+          .attr('stroke-width', 2).attr('stroke-dasharray', '4,3');
+
+        g.append('path').datum(userPoints).attr('d', line)
+          .attr('fill', isDark ? 'rgba(245,158,11,0.3)' : 'rgba(217,119,6,0.22)')
+          .attr('stroke', isDark ? '#F59E0B' : '#B45309')
+          .attr('stroke-width', 2.2);
+
+        userPoints.forEach((d, i) => {
+          const a = i * angleSlice - Math.PI / 2;
+          g.append('circle')
+            .attr('cx', rScale(d.val) * Math.cos(a)).attr('cy', rScale(d.val) * Math.sin(a))
+            .attr('r', 4).attr('fill', isDark ? '#F59E0B' : '#B45309')
+            .attr('stroke', isDark ? '#191B1F' : '#FFFFFF').attr('stroke-width', 1.5);
+        });
+      } catch (e) {
+        container.innerHTML = '<div class="text-xs text-stone-400">雷达图绘制出错。</div>';
+      }
+    }
+
+    function renderScatterPlot(r) {
+      const container = document.getElementById('scatterChartContainer');
+      const tip = document.getElementById('scatterTooltip');
+      container.innerHTML = '';
+      if (typeof d3 === 'undefined') {
+        container.innerHTML = '<div class="text-xs text-stone-400">散点图没加载出来。</div>';
+        return;
+      }
+
+      try {
+        const isDark = document.documentElement.classList.contains('dark');
+        const planeCfg = {
+          'meta-epist':  { xi: 0, yi: 1, xLeft: '← 物质自然', xRight: '精神理念 →', yBot: '直觉怀疑', yTop: '理性逻辑' },
+          'meta-ethic':  { xi: 0, yi: 2, xLeft: '← 物质自然', xRight: '精神理念 →', yBot: '个人当下', yTop: '责任法则' },
+          'epist-ethic': { xi: 1, yi: 2, xLeft: '← 直觉怀疑', xRight: '理性逻辑 →', yBot: '个人当下', yTop: '责任法则' }
+        }[state.scatterPlane];
+
+        const w = Math.max(300, Math.min(container.clientWidth || 460, 520));
+        const h = Math.round(w * 0.72);
+        const pad = { top: 26, right: 26, bottom: 32, left: 32 };
+        const iw = w - pad.left - pad.right;
+        const ih = h - pad.top - pad.bottom;
+
+        const x = d3.scaleLinear().domain([-105, 105]).range([0, iw]);
+        const y = d3.scaleLinear().domain([-105, 105]).range([ih, 0]);
+
+        const svg = d3.select(container).append('svg')
+          .attr('viewBox', `0 0 ${w} ${h}`)
+          .attr('class', 'w-full max-w-[520px] h-auto');
+
+        const g = svg.append('g').attr('transform', `translate(${pad.left},${pad.top})`);
+        const lineColor = isDark ? 'rgba(255,255,255,0.14)' : 'rgba(28,25,23,0.15)';
+        const alpha = isDark ? 0.04 : 0.045;
+
+        g.append('rect').attr('x', 0).attr('y', 0).attr('width', iw / 2).attr('height', ih / 2).attr('fill', `rgba(59,130,246,${alpha})`);
+        g.append('rect').attr('x', iw / 2).attr('y', 0).attr('width', iw / 2).attr('height', ih / 2).attr('fill', `rgba(217,119,6,${alpha})`);
+        g.append('rect').attr('x', 0).attr('y', ih / 2).attr('width', iw / 2).attr('height', ih / 2).attr('fill', `rgba(13,148,136,${alpha})`);
+        g.append('rect').attr('x', iw / 2).attr('y', ih / 2).attr('width', iw / 2).attr('height', ih / 2).attr('fill', `rgba(168,85,247,${alpha})`);
+
+        g.append('rect').attr('width', iw).attr('height', ih).attr('fill', 'none').attr('stroke', lineColor).attr('rx', 10);
+        g.append('line').attr('x1', x(0)).attr('y1', 0).attr('x2', x(0)).attr('y2', ih).attr('stroke', lineColor).attr('stroke-dasharray', '4,4');
+        g.append('line').attr('x1', 0).attr('y1', y(0)).attr('x2', iw).attr('y2', y(0)).attr('stroke', lineColor).attr('stroke-dasharray', '4,4');
+
+        const lblColor = isDark ? '#A8A29E' : '#57534E';
+        g.append('text').attr('x', 4).attr('y', ih + 20).attr('fill', lblColor).style('font-size', '10px').text(planeCfg.xLeft);
+        g.append('text').attr('x', iw - 4).attr('y', ih + 20).attr('text-anchor', 'end').attr('fill', lblColor).style('font-size', '10px').text(planeCfg.xRight);
+        g.append('text').attr('x', iw / 2).attr('y', -10).attr('text-anchor', 'middle').attr('fill', lblColor).style('font-size', '10.5px').style('font-weight', '600').text(planeCfg.yTop);
+        g.append('text').attr('x', iw / 2).attr('y', ih + 20).attr('text-anchor', 'middle').attr('fill', lblColor).style('font-size', '10px').text(planeCfg.yBot);
+
+        const groupColors = {
+          exist_life: '#D97706',
+          reason_emp: '#2563EB',
+          ethics_act: '#0D9488',
+          east_skept: '#7C3AED'
+        };
+
+        const topIds = new Set(r.top3.map(i => i.id));
+        r.ranked.forEach(item => {
+          const cx = x(item.vector[planeCfg.xi]);
+          const cy = y(item.vector[planeCfg.yi]);
+          const isTop = topIds.has(item.id);
+          const isFirst = item.id === r.top3[0].id;
+
+          g.append('circle')
+            .attr('cx', cx).attr('cy', cy)
+            .attr('r', isFirst ? 6.5 : isTop ? 5 : 3.8)
+            .attr('fill', groupColors[item.group])
+            .attr('opacity', isTop ? 1 : 0.72)
+            .attr('stroke', isFirst ? (isDark ? '#FFFFFF' : '#1C1917') : 'none')
+            .attr('stroke-width', isFirst ? 1.8 : 0)
+            .style('cursor', 'pointer')
+            .on('mouseenter click', () => {
+              tip.textContent = `【${item.name}】相似度 ${item.similarity.toFixed(1)}% · d=${item.dist.toFixed(1)} · 向量 ${formatVec(item.vector)}`;
+            });
+
+          if (isTop) {
+            g.append('text')
+              .attr('x', cx + (cx > iw - 72 ? -8 : 8))
+              .attr('y', cy + 3)
+              .attr('text-anchor', cx > iw - 72 ? 'end' : 'start')
+              .attr('fill', isDark ? '#F5F5F4' : '#1C1917')
+              .style('font-size', '9.5px').style('font-weight', '600')
+              .text(item.name);
+          }
+        });
+
+        const ux = x(r.userVec[planeCfg.xi]);
+        const uy = y(r.userVec[planeCfg.yi]);
+        g.append('circle').attr('cx', ux).attr('cy', uy).attr('r', 12)
+          .attr('fill', 'rgba(225,29,72,0.18)').attr('stroke', '#E11D48').attr('stroke-width', 1.4).attr('stroke-dasharray', '3,2');
+        g.append('circle').attr('cx', ux).attr('cy', uy).attr('r', 5)
+          .attr('fill', '#E11D48').attr('stroke', '#FFFFFF').attr('stroke-width', 2)
+          .style('cursor', 'pointer')
+          .on('mouseenter click', () => {
+            tip.textContent = `【你的位置】${formatVec(r.userVec)} · 最接近 ${r.top3[0].name}（${r.top3[0].similarity.toFixed(1)}%）`;
+          });
+      } catch (e) {
+        container.innerHTML = '<div class="text-xs text-stone-400">散点图绘制出错。</div>';
+      }
+    }
+
+    // ---------------- 十二、百科 & 实时校验 ----------------
+    function renderEncyclopedia() {
+      const q = document.getElementById('encycSearchInput').value.trim().toLowerCase();
+      const grp = document.getElementById('encycGroupFilter').value;
+      const items = IDEOLOGIES.filter(i => {
+        const matchGrp = grp === 'all' || i.group === grp;
+        const matchQ = !q || i.name.toLowerCase().includes(q) || i.en.toLowerCase().includes(q) || i.origin.toLowerCase().includes(q) || i.core.toLowerCase().includes(q);
+        return matchGrp && matchQ;
+      });
+
+      document.getElementById('encycList').innerHTML = items.map(i => `
+        <article class="rounded-2xl border border-stone-200 dark:border-stone-800 bg-stone-50/70 dark:bg-stone-900/45 p-5 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="font-serif font-bold text-base">${i.name}</h3>
+              <div class="text-[11px] text-stone-400">${i.en}</div>
+            </div>
+            <span class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 shrink-0">${formatVec(i.vector)}</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-[11px]">
+            <span class="px-2 py-0.5 rounded bg-stone-200/70 dark:bg-stone-800 text-stone-600 dark:text-stone-300">${GROUP_NAMES[i.group]}</span>
+            <span class="px-2 py-0.5 rounded bg-stone-200/70 dark:bg-stone-800 text-stone-600 dark:text-stone-300">${i.tier}</span>
+          </div>
+          <p class="text-xs text-stone-700 dark:text-stone-300 leading-relaxed">${i.core}</p>
+          <div class="text-[11px] text-stone-600 dark:text-stone-400 space-y-1 pt-1 border-t border-stone-200/70 dark:border-stone-800">
+            <p><strong>代表：</strong>${i.origin}</p>
+            <p><strong>世界：</strong>${i.metaPos}</p>
+            <p><strong>方法：</strong>${i.epistPos}</p>
+            <p><strong>人生：</strong>${i.ethicPos}</p>
+            <p class="text-amber-700 dark:text-amber-300"><strong>区别：</strong>${i.diff}</p>
+          </div>
+        </article>
+      `).join('') || '<div class="col-span-full text-center py-8 text-sm text-stone-400">没搜到相关流派。</div>';
+    }
+
+    function renderMethodologyAudit() {
+      let minDist = Infinity;
+      let pair = ['', ''];
+      for (let i = 0; i < IDEOLOGIES.length; i++) {
+        for (let j = i + 1; j < IDEOLOGIES.length; j++) {
+          const a = IDEOLOGIES[i], b = IDEOLOGIES[j];
+          const d = Math.hypot(a.vector[0] - b.vector[0], a.vector[1] - b.vector[1], a.vector[2] - b.vector[2]);
+          if (d < minDist) { minDist = d; pair = [a.name, b.name]; }
+        }
+      }
+
+      const stats = ['meta', 'epist', 'ethic'].map(ax => {
+        const atts = QUESTIONS.filter(q => q.axis === ax && q.type === 'attitude');
+        const scens = QUESTIONS.filter(q => q.axis === ax && q.type === 'scenario');
+        const qAtts = atts.filter(q => q.core);
+        const qScens = scens.filter(q => q.core);
+        return {
+          name: AXES_META[ax].name,
+          fullAtt: `${atts.filter(q => q.polarity === 1).length}:${atts.filter(q => q.polarity === -1).length}`,
+          fullScen: scens.length,
+          quickAtt: `${qAtts.filter(q => q.polarity === 1).length}:${qAtts.filter(q => q.polarity === -1).length}`,
+          quickScen: qScens.length
+        };
+      });
+
+      document.getElementById('liveAuditCards').innerHTML = [
+        { k: '流派总数', v: `${IDEOLOGIES.length} 种`, sub: '四大类各 8 种' },
+        { k: '题目总数', v: `${QUESTIONS.length} / ${QUESTIONS.filter(q => q.core).length}`, sub: '完整版 / 极速版' },
+        { k: '最近两人距离', v: `d = ${minDist.toFixed(1)}`, sub: `${pair[0]} ↔ ${pair[1]}` },
+        { k: '重叠检测', v: minDist >= 25 ? '通过' : '太近了', sub: '要求 d ≥ 25' }
+      ].map(c => `
+        <div class="rounded-2xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 p-4">
+          <div class="text-[11px] text-stone-400">${c.k}</div>
+          <div class="font-serif text-lg sm:text-xl font-bold mt-0.5 tabular-nums">${c.v}</div>
+          <div class="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5 truncate" title="${c.sub}">${c.sub}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('vectorAuditTable').innerHTML = `
+        <table class="w-full text-xs text-left">
+          <thead class="bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300">
+            <tr>
+              <th class="px-4 py-2.5">维度</th>
+              <th class="px-4 py-2.5">完整版态度（正:反）</th>
+              <th class="px-4 py-2.5">完整版情景</th>
+              <th class="px-4 py-2.5">极速版态度（正:反）</th>
+              <th class="px-4 py-2.5">极速版情景</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-stone-200 dark:divide-stone-800">
+            ${stats.map(s => `
+              <tr>
+                <td class="px-4 py-2.5 font-semibold">${s.name}</td>
+                <td class="px-4 py-2.5 tabular-nums">${s.fullAtt}</td>
+                <td class="px-4 py-2.5 tabular-nums">${s.fullScen} 题</td>
+                <td class="px-4 py-2.5 tabular-nums">${s.quickAtt}</td>
+                <td class="px-4 py-2.5 tabular-nums">${s.quickScen} 题</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    // ---------------- 十三、复制结果 ----------------
+    function copyReport() {
+      const r = state.lastResult;
+      if (!r) return;
+      const lines = [
+        '【我的哲学坐标测试结果】',
+        `版本：${r.mode === 'full' ? '完整版 60 题' : '极速版 30 题'} ｜ 确定性：${r.overallCertainty}%（选 E 共 ${r.totalE} 次）`,
+        `三维得分：世界观 ${formatSigned(r.scores.meta)} ｜ 方法论 ${formatSigned(r.scores.epist)} ｜ 人生观 ${formatSigned(r.scores.ethic)}`,
+        '',
+        `最接近：${r.top3[0].name}（${r.top3[0].en}）— ${r.top3[0].similarity.toFixed(1)}% (d=${r.top3[0].dist.toFixed(1)})`,
+        `前三名：${r.top3.map(i => `${i.name} ${i.similarity.toFixed(1)}%`).join(' / ')}`,
+        `后三名：${r.bottom3.map(i => `${i.name} ${i.similarity.toFixed(1)}%`).join(' / ')}`,
+        '',
+        '【32 种流派排行】',
+        ...r.ranked.map((i, idx) => `${idx + 1}. ${i.name}: ${i.similarity.toFixed(1)}% [d=${i.dist.toFixed(1)}, ${formatVec(i.vector)}]`)
+      ];
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = lines.join('\n');
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(ok ? '结果已复制！' : '没法自动复制，手动选一下文字吧。');
+      } catch (e) {
+        showToast('环境限制了复制，截图保存也行。');
+      }
+    }
+
+    // ---------------- 十四、事件绑定 ----------------
+    function bindEvents() {
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        applyTheme(!document.documentElement.classList.contains('dark'));
+      });
+      document.getElementById('navHomeBtn').addEventListener('click', () => {
+        refreshIntroBanner();
+        switchView('intro');
+      });
+
+      const openEncyc = () => { renderEncyclopedia(); switchView('encyclopedia'); };
+      const openMethod = () => { renderMethodologyAudit(); switchView('methodology'); };
+
+      document.getElementById('navEncyclopediaBtn').addEventListener('click', openEncyc);
+      document.getElementById('introOpenEncycBtn').addEventListener('click', openEncyc);
+      document.getElementById('navMethodologyBtn').addEventListener('click', openMethod);
+      document.getElementById('introOpenMethodBtn').addEventListener('click', openMethod);
+
+      document.getElementById('encycBackBtn').addEventListener('click', () => switchView(state.previousView || 'intro'));
+      document.getElementById('methodBackBtn').addEventListener('click', () => switchView(state.previousView || 'intro'));
+
+      document.getElementById('encycSearchInput').addEventListener('input', renderEncyclopedia);
+      document.getElementById('encycGroupFilter').addEventListener('change', renderEncyclopedia);
+
+      document.getElementById('startFullBtn').addEventListener('click', () => startTest('full', false));
+      document.getElementById('startQuickBtn').addEventListener('click', () => startTest('quick', false));
+
+      document.getElementById('resumeBtn').addEventListener('click', () => {
+        const saved = loadSavedState();
+        if (!saved) return;
+        state.mode = saved.mode || 'full';
+        state.answers = saved.answers || {};
+        state.currentIndex = clamp(saved.currentIndex || 0, 0, getActiveQuestions().length - 1);
+        startTest(state.mode, true);
+      });
+
+      document.getElementById('discardSaveBtn').addEventListener('click', () => {
+        clearSavedState();
+        refreshIntroBanner();
+        showToast('记录清掉了');
+      });
+
+      document.getElementById('prevBtn').addEventListener('click', () => {
+        clearTimeout(autoAdvanceTimer);
+        if (state.currentIndex > 0) { state.currentIndex -= 1; renderQuestion(); }
+      });
+
+      document.getElementById('nextBtn').addEventListener('click', nextOrReview);
+      document.getElementById('openPreReviewTopBtn').addEventListener('click', openPreSubmitView);
+      document.getElementById('backToQuizFromReviewBtn').addEventListener('click', () => {
+        switchView('quiz');
+        renderQuestion();
+      });
+      document.getElementById('confirmSubmitBtn').addEventListener('click', attemptFinalSubmit);
+
+      document.getElementById('savePauseBtn').addEventListener('click', () => {
+        saveState();
+        refreshIntroBanner();
+        switchView('intro');
+        showToast('进度已存在本机');
+      });
+
+      const setRadarMode = mode => {
+        state.radarMode = mode;
+        const on = 'px-2.5 py-1 rounded-lg bg-white dark:bg-stone-700 text-stone-900 dark:text-white shadow-sm';
+        const off = 'px-2.5 py-1 rounded-lg text-stone-500 dark:text-stone-400';
+        document.getElementById('radarModeHexBtn').className = mode === 'hex' ? on : off;
+        document.getElementById('radarModeTriBtn').className = mode === 'tri' ? on : off;
+        if (state.lastResult) renderRadarChart(state.lastResult);
+      };
+      document.getElementById('radarModeHexBtn').addEventListener('click', () => setRadarMode('hex'));
+      document.getElementById('radarModeTriBtn').addEventListener('click', () => setRadarMode('tri'));
+
+      document.querySelectorAll('.plane-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.scatterPlane = btn.dataset.plane;
+          document.querySelectorAll('.plane-btn').forEach(b => {
+            b.className = b === btn
+              ? 'plane-btn px-2.5 py-1 rounded-lg bg-white dark:bg-stone-700 text-stone-900 dark:text-white shadow-sm'
+              : 'plane-btn px-2.5 py-1 rounded-lg text-stone-500 dark:text-stone-400';
+          });
+          if (state.lastResult) renderScatterPlot(state.lastResult);
+        });
+      });
+
+      document.getElementById('rankingSearchInput').addEventListener('input', e => {
+        if (state.lastResult) renderRanking32(state.lastResult.ranked, e.target.value);
+      });
+
+      document.getElementById('copyReportBtn').addEventListener('click', copyReport);
+      document.getElementById('editAnswersFromResultBtn').addEventListener('click', openPreSubmitView);
+
+      document.getElementById('upgradeToFullBtn').addEventListener('click', () => {
+        state.mode = 'full';
+        const firstEmpty = QUESTIONS.findIndex(q => state.answers[q.id] === undefined);
+        state.currentIndex = firstEmpty === -1 ? 0 : firstEmpty;
+        saveState();
+        switchView('quiz');
+        renderQuestion();
+        showToast('保留了已答的 30 题，接着补完吧');
+      });
+
+      document.getElementById('retakeBtn').addEventListener('click', () => {
+        document.getElementById('retakeBtn').classList.add('hidden');
+        document.getElementById('retakeConfirmBox').classList.remove('hidden');
+        document.getElementById('retakeConfirmBox').classList.add('flex');
+      });
+      document.getElementById('retakeConfirmNo').addEventListener('click', () => {
+        document.getElementById('retakeConfirmBox').classList.add('hidden');
+        document.getElementById('retakeConfirmBox').classList.remove('flex');
+        document.getElementById('retakeBtn').classList.remove('hidden');
+      });
+      document.getElementById('retakeConfirmYes').addEventListener('click', () => {
+        clearSavedState();
+        state.answers = {};
+        state.currentIndex = 0;
+        state.lastResult = null;
+        document.getElementById('retakeConfirmBox').classList.add('hidden');
+        document.getElementById('retakeConfirmBox').classList.remove('flex');
+        document.getElementById('retakeBtn').classList.remove('hidden');
+        refreshIntroBanner();
+        switchView('intro');
+        showToast('已清空，重新开始吧');
+      });
+
+      document.addEventListener('keydown', e => {
+        if (state.view !== 'quiz') return;
+        const q = getActiveQuestions()[state.currentIndex];
+        if (!q) return;
+        if (e.key === 'ArrowLeft' && state.currentIndex > 0) {
+          clearTimeout(autoAdvanceTimer);
+          state.currentIndex -= 1;
+          renderQuestion();
+        } else if (e.key === 'ArrowRight') {
+          nextOrReview();
+        } else if (q.type === 'attitude' && ['1', '2', '3', '4', '5'].includes(e.key)) {
+          selectAnswer(q, [2, 1, 0, -1, -2][Number(e.key) - 1]);
+        } else if (q.type === 'scenario') {
+          const upper = e.key.toUpperCase();
+          if (['A', 'B', 'C', 'D', 'E'].includes(upper)) selectAnswer(q, upper);
+          else if (['1', '2', '3', '4', '5'].includes(e.key)) selectAnswer(q, ['A', 'B', 'C', 'D', 'E'][Number(e.key) - 1]);
+        }
+      });
+
+      let tx = 0, ty = 0;
+      const qCard = document.getElementById('questionCard');
+      qCard.addEventListener('touchstart', e => {
+        tx = e.changedTouches[0].clientX;
+        ty = e.changedTouches[0].clientY;
+      }, { passive: true });
+      qCard.addEventListener('touchend', e => {
+        const dx = e.changedTouches[0].clientX - tx;
+        const dy = e.changedTouches[0].clientY - ty;
+        if (Math.abs(dx) > 65 && Math.abs(dy) < 40) {
+          if (dx < 0) nextOrReview();
+          else if (state.currentIndex > 0) {
+            clearTimeout(autoAdvanceTimer);
+            state.currentIndex -= 1;
+            renderQuestion();
+          }
+        }
+      }, { passive: true });
+
+      let rt = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(rt);
+        rt = setTimeout(() => {
+          if (state.view === 'result' && state.lastResult) {
+            renderRadarChart(state.lastResult);
+            renderScatterPlot(state.lastResult);
+          }
+        }, 180);
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      refreshIntroBanner();
+      bindEvents();
+    });
+  </script>
+</body>
+</html>
